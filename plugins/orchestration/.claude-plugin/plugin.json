@@ -1,0 +1,9 @@
+{
+  "name": "orchestration",
+  "version": "0.1.0",
+  "description": "Delegating to agent CLIs and subagents, adversarial review, behavioral red-team trials of skills, claim verification, landing changes, long jobs, instruction files, POSIX automation and repository gates.",
+  "author": {
+    "name": "First Principalists"
+  },
+  "license": "MIT"
+}

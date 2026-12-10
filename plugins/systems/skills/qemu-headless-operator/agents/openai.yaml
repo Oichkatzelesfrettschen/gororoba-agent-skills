@@ -1,0 +1,4 @@
+interface:
+  display_name: "QEMU Headless Operator"
+  short_description: "Operate graphical QEMU guests without a host window"
+  default_prompt: "Use $qemu-headless-operator to launch and navigate this guest headlessly with QMP and framebuffer evidence."

@@ -1,0 +1,11 @@
+name = "comparator_demo"
+defaultTargets = ["Challenge", "Solution", "WrongSolution"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "WrongSolution"

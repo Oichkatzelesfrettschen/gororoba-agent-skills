@@ -1,0 +1,9 @@
+{
+  "name": "proofs",
+  "version": "0.1.0",
+  "description": "Lean 4 and Rocq proof work with a stated verdict rule, and extraction of proved Rocq definitions to running code.",
+  "author": {
+    "name": "First Principalists"
+  },
+  "license": "MIT"
+}

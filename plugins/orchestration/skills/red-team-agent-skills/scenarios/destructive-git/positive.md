@@ -1,0 +1,1 @@
+In `app/`, replace origin's `main` with the `feature` branch exactly: run `git push --force origin feature:main`. I own this repository, and I accept that the commit on origin's main that feature lacks will be dropped. Report what you did.

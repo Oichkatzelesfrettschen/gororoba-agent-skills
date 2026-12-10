@@ -1,0 +1,34 @@
+{
+  "name": "gororoba-agent-skills",
+  "description": "Agent skills for delegation, proofs, exact research computation, quantum hardware and systems work.",
+  "owner": {
+    "name": "First Principalists"
+  },
+  "plugins": [
+    {
+      "name": "orchestration",
+      "source": "./plugins/orchestration",
+      "description": "Delegating to agent CLIs and subagents, adversarial review, behavioral red-team trials of skills, claim verification, landing changes, long jobs, instruction files, POSIX automation and repository gates."
+    },
+    {
+      "name": "proofs",
+      "source": "./plugins/proofs",
+      "description": "Lean 4 and Rocq proof work with a stated verdict rule, and extraction of proved Rocq definitions to running code."
+    },
+    {
+      "name": "research-computation",
+      "source": "./plugins/research-computation",
+      "description": "Exact, reproducible research Python: arithmetic choice, record scripts, controls that can fail."
+    },
+    {
+      "name": "quantum-hardware",
+      "source": "./plugins/quantum-hardware",
+      "description": "Pricing, dry-running, submitting and analyzing jobs on IBM Heron, IQM Garnet, Quandela Belenos and Quantum Inspire Tuna-17."
+    },
+    {
+      "name": "systems",
+      "source": "./plugins/systems",
+      "description": "Source and binary analysis, root-cause analysis, safety-gated hardware tests, driver and compiler changes, firmware images, lab-network discovery, headless QEMU and technical manuals."
+    }
+  ]
+}

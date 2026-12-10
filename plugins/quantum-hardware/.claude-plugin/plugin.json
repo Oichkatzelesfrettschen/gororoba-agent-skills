@@ -1,0 +1,9 @@
+{
+  "name": "quantum-hardware",
+  "version": "0.1.0",
+  "description": "Pricing, dry-running, submitting and analyzing jobs on IBM Heron, IQM Garnet, Quandela Belenos and Quantum Inspire Tuna-17.",
+  "author": {
+    "name": "First Principalists"
+  },
+  "license": "MIT"
+}

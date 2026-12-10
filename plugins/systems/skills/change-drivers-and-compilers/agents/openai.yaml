@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change Drivers And Compilers"
+  short_description: "Implement driver/compiler work with gates."
+  default_prompt: "Use the change-drivers-and-compilers skill to build this low-level driver or compiler change from source model through implementation, warning cleanup, tests, and runtime evidence, or to map what a legacy or fixed-function GPU can compute."

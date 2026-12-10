@@ -1,0 +1,9 @@
+{
+  "name": "research-computation",
+  "version": "0.1.0",
+  "description": "Exact, reproducible research Python: arithmetic choice, record scripts, controls that can fail.",
+  "author": {
+    "name": "First Principalists"
+  },
+  "license": "MIT"
+}

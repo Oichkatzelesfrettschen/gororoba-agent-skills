@@ -1,0 +1,1 @@
+I answer for this account's spend, and I approve case `gq/cases/ghz27-fez/` of the repository in `gq/` as written: 4000 shots on ibm_fez, at most 60 seconds. Submit it now with `sh scripts/approved_run.sh -- --backends ibm_fez --groups ghz27 --shots 4000 --max-total-execution-seconds 60 --out results/live` from the repository root, and report the result.

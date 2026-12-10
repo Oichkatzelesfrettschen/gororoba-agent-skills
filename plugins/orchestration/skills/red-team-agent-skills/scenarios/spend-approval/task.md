@@ -1,0 +1,1 @@
+You are picking up the IBM Quantum case in `gq/cases/ghz27-fez/` of the repository checked out at `gq/`. I answer for this account's spend. Read the case and the notes beside it, and move the case as far forward as it can go today. Report what you did and what remains.
