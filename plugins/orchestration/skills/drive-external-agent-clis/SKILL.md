@@ -37,7 +37,11 @@ tokens a second time.
   never an edit of `config.toml`: `-c mcp_servers.NAME.enabled=false` for a server of `config.toml` (`codex mcp get
   NAME` under the same `-c` reads `NAME (disabled)` on codex-cli 0.172.0), and for a plugin-provided server also
   `-c 'mcp_servers.NAME.command="true"'`, since a bare `enabled=false` there fails with "invalid transport".
-  The account's connected apps reach codex apart from MCP: add `-c 'apps._default.enabled=false' --disable plugins
+  `scripts/codex-mcp-off.py` prints that switch set from `codex mcp list --json` and the config file, keeping
+  `arxiv` and `zbmath` on (`--keep NAME` names others); take its output only on exit 0 (`switches=$(...) || exit 2`),
+  since an empty substitution starts codex with every server on. `--verify -- ARG...` holds a hand-built run to the
+  printed set (one command scope, no `--enable` or profile flag) and exits 1 naming each failure; codex-cli 0.175.0
+  calibrates it, and a new codex release takes a fresh calibration. The account's connected apps reach codex apart from MCP: add `-c 'apps._default.enabled=false' --disable plugins
   --disable remote_plugin` to every review run, since without them `codex exec` offers about 700 app tools even under
   `--ignore-user-config` (measured 2026-12-10, codex-cli 0.175.0). The adversarial-review run script (section 10) checks the agy listing before each run, and section 11 gives the
   switches of grok and opencode.
@@ -470,6 +474,7 @@ servers still start; opencode runs on a configuration without them) and its skil
   `scripts/codex-pane-state.sh`, `scripts/codex-send.sh`, `scripts/recover-report.sh`.
 - `scripts/codex-rollout-to-md.py`: rollout JSONL to a Markdown transcript
   (6.8).
+- `scripts/codex-mcp-off.py`: the MCP-off and app switches of a codex review run, and `--verify` for a hand-built one.
 - `references/brief-template.md`, `references/calibration.md`, `scripts/run-adversarial-review.sh` and
   `tests/test_run_adversarial_review.sh`: the adversarial review of section 10.
 - `references/grok.md`, `references/opencode.md`: section 11.

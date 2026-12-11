@@ -31,10 +31,20 @@ if [ -n "$locals" ]; then
 fi
 
 found=0
-grep -rnEI --exclude-dir=.git '/(home|Users)/[A-Za-z0-9._][A-Za-z0-9._-]*' . >&2 || found=$?
+hits=$(grep -rnEI --exclude-dir=.git '/(home|Users)/[A-Za-z0-9._][A-Za-z0-9._-]*' .) || found=$?
+# The root .git of a git worktree is a file naming its gitdir by absolute path; that one file is exempt, and a .git
+# file at any other depth is scanned.
+filtered=0
+hits=$(printf '%s\n' "$hits" | grep -v '^\./\.git:') || filtered=$?
+[ "$filtered" -le 1 ] || found=$filtered
 case $found in
-0) echo 'an absolute home path is present (lines above)' >&2; status=1 ;;
-1) ;;
+0 | 1)
+	if [ -n "$hits" ]; then
+		printf '%s\n' "$hits" >&2
+		echo 'an absolute home path is present (lines above)' >&2
+		status=1
+	fi
+	;;
 *) echo 'the home-path scan could not read the tree' >&2; status=1 ;;
 esac
 
