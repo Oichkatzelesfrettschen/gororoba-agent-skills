@@ -18,5 +18,5 @@ Facts: gororoba-quantum `docs/notes/ibm_quantum/machine-capabilities.md#2-quota-
   bills zero (`docs/notes/ibm_quantum/machine-capabilities.md#6-retained-runs-by-machine`, error and cancelled column).
 - **Quota.** The plan's window is rolling; `usage()` reports the window ending at the call, so no reset date exists. The case
   names the reserve (`--reserve-seconds`) and the ceilings (`--max-execution-seconds` per job, `--max-total-execution-seconds`
-  across all jobs); a case that drains an account says so. Each saved account holds its own quota.
+  across all jobs); a case that drains an instance says so. Quota belongs to the instance a saved account names.
 - **Cost of a new shape.** Send one job at the planner estimate and read its settled charge before the next.

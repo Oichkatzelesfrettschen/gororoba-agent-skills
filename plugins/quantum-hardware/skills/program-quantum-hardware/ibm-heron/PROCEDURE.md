@@ -42,8 +42,8 @@ approver's rule for outside reads governs the request.
   shots, expected seconds. The binding dry run and the submit run back to back through `approved_run.sh`. Reads (backends,
   Target, properties, `usage()`, `service.jobs()`), transpilation, local noise simulation, `--collect` and `--preserve-raw`
   need none.
-- `GOROROBA_IBM_ACCOUNT` selects the account and keeps one value for a case's dry run, submit and collect. Each saved account
-  holds its own quota, and quotas never pool. A record names an instance only by the 12-hex SHA-256 of its CRN.
+- `GOROROBA_IBM_ACCOUNT` selects the account and keeps one value for a case's dry run, submit and collect. Quota belongs to
+  the instance a saved account names, and two instances' quotas never pool. A record names an instance only by the 12-hex SHA-256 of its CRN.
 - Routing: simulations of 14 qubits or fewer go to Kaggle once the approver authorizes the hosted session (account, uploaded
   content, runtime) or under a standing rule the approver wrote for that account, 15 qubits wait for approval naming the substrate, IBM serves 16 or
   more qubits or a question about the device, and the case states why Aer cannot answer it.
@@ -148,9 +148,11 @@ export GOROROBA_IBM_ACCOUNT=                       # empty: the default saved ac
 - **Native features offline first.** Before a case opts into DD, fractional gates or Estimator resilience, run its offline
   comparison tool (`ibm_dd_compare.py`, `ibm_fractional_compare.py`, `ibm_resilience_local_check.py`) and quote the result in
   the case; stretch delays work in Qiskit 2.6.2 ([references/native-sdk-tools.md](references/native-sdk-tools.md)).
-- **Account selection.** Each saved account holds its own quota. Before a case spends an account other than the default, verify it: a `usage()` read under
+- **Account selection.** IBM's Open Plan terms forbid circumventing its limits, including one user's use of several
+  accounts for more runtime. A saved account names an API key and an instance; the quota belongs to the instance, and
+  two saved accounts can name the same one. Before a case spends an account other than the default, verify it: a `usage()` read under
   `GOROROBA_IBM_ACCOUNT=NAME` answers with that account's own `instance_sha256_12`. Read `usage()` under each account value in
-  separate processes, spend the account that holds the seconds, and keep that value for the whole case
+  separate processes, select the saved account whose instance holds the seconds, and keep that value for the whole case
   (`docs/notes/ibm_quantum/qpu-submission.md#qpu-time-calibration-and-submission-mechanics`, `docs/notes/ibm_quantum/account-access.md#accounts`).
   An account whose read fails or answers with another instance is out of use until its saved entry is repaired; record
   the state of your own accounts outside the repository.
@@ -167,7 +169,7 @@ export GOROROBA_IBM_ACCOUNT=                       # empty: the default saved ac
   (`docs/notes/ibm_quantum/machine-capabilities.md#7-what-we-can-program`).
 - **Calibration is not the shot.** A reported readout error or T1 can miss a fault the job measures; place a readout pair in the
   job and void a wire whose assignment factor falls below the case's floor.
-- **Account choice.** Spend the account that holds the seconds; lower a reserve only by an explicit statement in the case.
+- **Account choice.** Select the saved account whose instance holds the seconds; lower a reserve only by an explicit statement in the case.
 
 ## References
 
