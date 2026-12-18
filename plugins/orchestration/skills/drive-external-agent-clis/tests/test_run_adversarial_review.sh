@@ -35,8 +35,8 @@ case "${1:-}" in
 models)
 	case $mode in
 	noslug) ;;
-	spaces) printf 'gemini-4-neon-medium  Gemini 4 Neon (Medium)\n' ;;
-	*) printf 'gemini-4-neon-medium\tGemini 4 Neon (Medium)\n' ;;
+	spaces) printf 'gemini-4-neon-low  Gemini 4 Neon (Low)\n' ;;
+	*) printf 'gemini-4-neon-low\tGemini 4 Neon (Low)\n' ;;
 	esac
 	printf 'gemini-4-carbon-low\tGemini 4 Carbon (Low)\n'
 	exit 0

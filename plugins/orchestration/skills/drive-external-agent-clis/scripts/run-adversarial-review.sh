@@ -5,7 +5,7 @@
 #   REPORT  the report path, in an existing directory. REPORT, REPORT.err (agy's stderr) and REPORT.state (the
 #           tree difference when DIR changed) must not exist.
 #   DIR     the directory under review and agy's working directory (default: the current directory)
-# Environment: AGY_REVIEW_MODEL (default gemini-4-neon-medium), AGY_REVIEW_TIMEOUT (default 30m).
+# Environment: AGY_REVIEW_MODEL (default gemini-4-neon-low), AGY_REVIEW_TIMEOUT (default 30m).
 # Exit status: 0 a non-empty report and no change seen in DIR; 2 usage, a missing tool, a missing path or a variable
 #   of the former name AGY_RED_TEAM_*;
 #   3 preflight failed (a listing command failed or printed an unread shape, the slug is absent, a server is not
@@ -22,7 +22,7 @@ if [ -n "${AGY_RED_TEAM_MODEL+set}" ] || [ -n "${AGY_RED_TEAM_TIMEOUT+set}" ]; t
 	echo "run-adversarial-review: AGY_RED_TEAM_MODEL and AGY_RED_TEAM_TIMEOUT are renamed AGY_REVIEW_MODEL and AGY_REVIEW_TIMEOUT" >&2
 	exit 2
 fi
-slug=${AGY_REVIEW_MODEL:-gemini-4-neon-medium}
+slug=${AGY_REVIEW_MODEL:-gemini-4-neon-low}
 limit=${AGY_REVIEW_TIMEOUT:-30m}
 need() { command -v "$1" >/dev/null 2>&1 || { echo "run-adversarial-review: $1 is missing" >&2; exit 2; }; }
 need agy

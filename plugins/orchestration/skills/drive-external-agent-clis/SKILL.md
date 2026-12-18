@@ -366,7 +366,7 @@ from delegation by cost.
 ## 10. Adversarial review with agy
 
 An adversarial review reads an artifact to break it. Its report is a list of claims about the artifact, and each claim is
-checked against the source before it changes anything. The reader is `agy` on `gemini-4-neon-medium`,
+checked against the source before it changes anything. The reader is `agy` on `gemini-4-neon-low`,
 run sandboxed from the directory under review.
 
 The review is static. It finds what the text gets wrong: a dead path, an absent tool, a false cited claim, a stale
