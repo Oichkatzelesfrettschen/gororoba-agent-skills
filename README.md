@@ -10,6 +10,7 @@ Every file in this repository is generated.
 Delegating to agent CLIs and subagents, adversarial review, behavioral red-team trials of skills, claim verification, landing changes, long jobs, instruction files, POSIX automation and repository gates.
 
 - [add-repository-quality-checks](plugins/orchestration/skills/add-repository-quality-checks/SKILL.md): Repository quality-gate work for linters, tests, artifact and schema verifiers, Make or CI integration, emoji-free text enforcement, warnings-as-errors, and offline tests.
+- [consult-session-counsel](plugins/orchestration/skills/consult-session-counsel/SKILL.md): Consult a second reader at the decision points of a task and seat a last reviewer that rules on every finding.
 - [drive-external-agent-clis](plugins/orchestration/skills/drive-external-agent-clis/SKILL.md): Drive external agent CLIs from an orchestrating session.
 - [land-changes-through-pr](plugins/orchestration/skills/land-changes-through-pr/SKILL.md): Git worktree and pull-request mechanics.
 - [maintain-agent-instructions](plugins/orchestration/skills/maintain-agent-instructions/SKILL.md): Edit or audit AGENTS.md, CLAUDE.md, MEMORY.md and skills for context cost.
