@@ -456,7 +456,7 @@ run script.
 
 ## 11. Other reviewer CLIs
 
-`grok` and `opencode` serve as further readers on the same brief file. Each runs with its MCP tools refused (grok's
+`grok` and `opencode` serve as further readers. A further reader runs in a later pass: it reads the head that exists once the earlier findings are resolved, on a brief that carries their dispositions, never the first head again. Each runs with its MCP tools refused (grok's
 servers still start; opencode runs on a configuration without them) and its skills on, writes its report through its own command, and has its report reconciled like any other.
 
 - `references/grok.md`: the tmux launch, the working-directory rule and the MCP deny pattern.
