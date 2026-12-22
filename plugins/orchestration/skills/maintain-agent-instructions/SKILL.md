@@ -20,8 +20,11 @@ description: Edit or audit AGENTS.md, CLAUDE.md, MEMORY.md and skills for contex
   descriptions starting with the least-invoked skills, counted in `skillUsage` of `~/.claude.json`, so a skill
   that was never invoked can lose the keywords that would trigger its first invocation. Measured 2026-12-07:
   two skills at zero invocations with descriptions above 900 characters listed by name only. Keep a description to
-  its trigger; set an unused plugin's skills to `"name-only"` or `"off"` in the `skillOverrides` object of
-  a Claude Code settings file (`~/.claude/settings.json` at user scope); read Claude Code's `/context` command for the listing's share of the context.
+  its trigger. Set a user, project, bundled or claude.ai skill to `"name-only"` or `"off"` in the `skillOverrides`
+  object of a Claude Code settings file (`~/.claude/settings.json` at user scope); that object has no effect on the
+  skills of a marketplace plugin, which load and unload as a whole through the plugin's `enabledPlugins` value or
+  `/plugin`, read at session start. Read Claude Code's `/context` command for the listing's share of the context, and
+  the `skill_listing` attachment of a new session's transcript for which descriptions were cut.
 - The authority is https://code.claude.com/docs/en/costs, `.../memory`,
   `.../best-practices`, `.../sub-agents` and `.../skills`, read live because
   they change by release.
