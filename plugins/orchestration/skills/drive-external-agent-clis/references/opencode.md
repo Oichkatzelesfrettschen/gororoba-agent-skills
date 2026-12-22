@@ -4,7 +4,9 @@ Help text of opencode v2.4.2; read `opencode run --help` after an upgrade.
 
 - **Launch.** Run the binary itself, past any launcher script that rewrites its configuration, on a private
   server so the shared background service keeps its own servers:
-  `opencode run --standalone --format json -m PROVIDER/MODEL "$(cat BRIEF)" </dev/null >STREAM.jsonl 2>STREAM.err`,
+  `opencode run --standalone --title reader --format json -m PROVIDER/MODEL "$(cat BRIEF)" </dev/null >STREAM.jsonl 2>STREAM.err`
+  (without `--title`, opencode 2.6.4 sends the whole brief once more to generate a session title, and the stream omits
+  that request and its tokens),
   then join the text of every `text` event of the stream, in order and separated by blank lines, as the report: findings can sit in text between
   tool calls, so the final text alone can drop some. A stream with a line that is not a JSON object is a failed attempt.
 - **Configuration copy.** Copy the configuration directory, remove the `mcp` block from both `opencode.json` and

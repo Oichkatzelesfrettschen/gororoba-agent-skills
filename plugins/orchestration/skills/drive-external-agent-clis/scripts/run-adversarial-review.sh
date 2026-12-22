@@ -2,14 +2,16 @@
 # Run one agy adversarial review: preflight, the sandboxed reader with its report written by the command, and a tree check.
 # Usage: run-adversarial-review.sh BRIEF REPORT [DIR]
 #   BRIEF   the filled brief (references/brief-template.md)
-#   REPORT  the report path, in an existing directory. REPORT, REPORT.err (agy's stderr) and REPORT.state (the
-#           tree difference when DIR changed) must not exist.
+#   REPORT  the report path, in an existing directory. REPORT, REPORT.json (agy's JSON envelope: the response, the
+#           conversation id and the token counts), REPORT.err (agy's stderr) and REPORT.state (the tree difference
+#           when DIR changed) must not exist.
 #   DIR     the directory under review and agy's working directory (default: the current directory)
 # Environment: AGY_REVIEW_MODEL (default gemini-4-neon-low), AGY_REVIEW_TIMEOUT (default 30m).
 # Exit status: 0 a non-empty report and no change seen in DIR; 2 usage, a missing tool, a missing path or a variable
 #   of the former name AGY_RED_TEAM_*;
 #   3 preflight failed (a listing command failed or printed an unread shape, the slug is absent, a server is not
-#   disabled, or an output path exists); 4 agy failed or printed nothing; 5 DIR changed during the run;
+#   disabled, or an output path exists); 4 agy failed, printed no JSON envelope of status SUCCESS or an empty
+#   response; 5 DIR changed during the run;
 #   129, 130 and 143 on SIGHUP, SIGINT and SIGTERM.
 # The tree check detects a change and prevents none: the sandbox flag and a review copy are the containment.
 set -eu
@@ -27,13 +29,14 @@ limit=${AGY_REVIEW_TIMEOUT:-30m}
 need() { command -v "$1" >/dev/null 2>&1 || { echo "run-adversarial-review: $1 is missing" >&2; exit 2; }; }
 need agy
 need cksum
+need jq
 [ -f "$brief" ] && [ -s "$brief" ] || { echo "run-adversarial-review: the brief $brief is missing or empty" >&2; exit 2; }
 [ -d "$dir" ] || { echo "run-adversarial-review: $dir is not a directory" >&2; exit 2; }
 [ -d "$(dirname "$report")" ] || { echo "run-adversarial-review: the directory of $report does not exist" >&2; exit 2; }
 brief=$(cd "$(dirname "$brief")" && pwd)/$(basename "$brief")
 report=$(cd "$(dirname "$report")" && pwd)/$(basename "$report")
 
-for out in "$report" "$report.err" "$report.state"; do
+for out in "$report" "$report.json" "$report.err" "$report.state"; do
 	if [ -e "$out" ] || [ -L "$out" ]; then
 		echo "run-adversarial-review: $out exists; choose a new report path" >&2
 		exit 3
@@ -132,8 +135,12 @@ status=0
 (
 	set -C
 	cd "$dir"
-	agy --model "$slug" --sandbox --print-timeout "$limit" -p "$(cat "$brief")" </dev/null >"$report" 2>"$report.err"
+	agy --model "$slug" --sandbox --print-timeout "$limit" --output-format json -p "$(cat "$brief")" </dev/null >"$report.json" 2>"$report.err"
 ) || status=$?
+# The report is the envelope's response, a partial one included; a shape this filter does not read leaves it empty.
+verdict=$(jq -r 'if type == "object" and (.response | type) == "string" then .status // "absent" else "unread" end' "$report.json" 2>/dev/null) || verdict=unread
+written=true
+(set -C; jq -j 'if type == "object" and (.response | type) == "string" then .response else empty end' "$report.json" >"$report" 2>/dev/null) || written=false
 
 state >"$after"
 if ! cmp -s "$before" "$after"; then
@@ -153,5 +160,13 @@ if [ "$status" -ne 0 ]; then
 	echo "run-adversarial-review: agy exited $status; see $report.err" >&2
 	exit 4
 fi
+if [ "$verdict" != SUCCESS ]; then
+	echo "run-adversarial-review: agy's JSON envelope reads status ${verdict:-absent}; see $report.json and $report.err" >&2
+	exit 4
+fi
+[ "$written" = true ] || {
+	echo "run-adversarial-review: $report was not written whole; the response stands in $report.json" >&2
+	exit 4
+}
 [ -s "$report" ] || { echo "run-adversarial-review: agy printed no report; see $report.err" >&2; exit 4; }
 printf 'run-adversarial-review: %s bytes from %s into %s\n' "$(wc -c <"$report")" "$slug" "$report"

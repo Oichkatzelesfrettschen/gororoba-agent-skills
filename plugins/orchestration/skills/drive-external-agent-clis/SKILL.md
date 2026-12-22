@@ -392,9 +392,11 @@ section owns the run script, the attack order for a skill, and the calibration.
 3. **Run the preflight and the reader in one command**, with REPORT in an existing ignored review directory
    (`local/reviews/<topic>/`) or outside DIR:
    `sh SKILL_DIR/scripts/run-adversarial-review.sh BRIEF REPORT [DIR]`. The script checks that `agy models` lists the slug,
-   that `agy mcp list` reads every server `disabled`, and that REPORT, REPORT.err and REPORT.state do not exist;
+   that `agy mcp list` reads every server `disabled`, and that REPORT, REPORT.json, REPORT.err and REPORT.state do not exist;
    records the state of DIR; runs
-   `agy --model SLUG --sandbox --print-timeout LIMIT -p "$(cat BRIEF)" </dev/null >REPORT 2>REPORT.err` from DIR;
+   `agy --model SLUG --sandbox --print-timeout LIMIT --output-format json -p "$(cat BRIEF)" </dev/null >REPORT.json 2>REPORT.err`
+   from DIR; writes the envelope's `response` to REPORT with `jq`, so REPORT.json keeps the conversation id and the token
+   counts of the run;
    and compares the state of DIR afterwards.
 4. **Read the exit status before the report.**
 
@@ -403,7 +405,7 @@ section owns the run script, the attack order for a skill, and the calibration.
    | 0 | a non-empty report, and no change seen in DIR | reconcile |
    | 2 | usage error, a missing tool, brief or report directory, or a variable of the former name `AGY_RED_TEAM_*` | fix the call |
    | 3 | preflight failed: a listing command failed or printed an unread shape, the slug is absent, a server is not disabled, or an output path exists | ask the operator for a slug; `agy mcp disable NAME` on the operator's word, since it changes the CLI's saved configuration; choose a new path |
-   | 4 | agy failed or printed nothing | read REPORT.err; recover by hand (below); one rerun at most |
+   | 4 | agy failed, printed no envelope of status SUCCESS, or answered nothing; REPORT then holds a partial response at most | read REPORT.err and REPORT.json; recover by hand (below); one rerun at most |
    | 5 | DIR changed during the run | read REPORT.state and the diff; restore nothing unread; report it |
    | 129, 130, 143 | interrupted | start again with a new report path |
 

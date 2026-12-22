@@ -15,7 +15,8 @@ echo "a file" >"$work/target/file.txt"
 echo "# Brief" >"$work/brief.md"
 
 # The stand-in reads its behavior from FAKE_AGY:
-#   ok, fail, empty, touch (edit a file), link (leave a dangling symlink), hook (write a git hook), branchcfg (add the
+#   ok, fail, empty, blank (an empty response), plain (text that is no envelope), partial (a timeout's envelope),
+#   errstatus (status ERROR with exit 0), noresponse (an envelope without a response), touch (edit a file), link (leave a dangling symlink), hook (write a git hook), branchcfg (add the
 #   tracking entries a concurrent worktree creation writes), branchpush, branchremote (redirect a branch), aliasnl
 #   (an alias whose value gains a newline), mergeopts, wtadd, wtdel (a
 #   concurrent worktree creation and removal), binval (an alias
@@ -31,6 +32,11 @@ cat >"$work/bin/agy" <<'EOF'
 #!/bin/sh
 [ -z "${AGY_CALL_LOG:-}" ] || echo "$*" >>"$AGY_CALL_LOG"
 mode=${FAKE_AGY:-ok}
+# envelope STATUS RESPONSE: the JSON object of agy -p --output-format json, RESPONSE a JSON string body.
+envelope() {
+	printf '{"conversation_id":"c-1","status":"%s","response":"%s","num_turns":1,"usage":{"input_tokens":7,"output_tokens":2,"thinking_tokens":1,"cache_read_tokens":0,"total_tokens":9}}\n' "$1" "$2"
+}
+report() { envelope SUCCESS '# Report\nfinding\n'; }
 case "${1:-}" in
 models)
 	case $mode in
@@ -60,31 +66,36 @@ esac
 case $mode in
 fail) echo "quota" >&2; exit 7 ;;
 empty) exit 0 ;;
-touch) echo "edit" >>file.txt; echo "# Report" ;;
-link) ln -s no-such-target dangling; echo "# Report" ;;
-hook) echo "#!/bin/sh" >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/hooks/post-checkout"; echo "# Report" ;;
-outside) echo "more" >>../loose.txt; echo "# Report" ;;
-branchcfg) git config branch.other.remote origin; git config branch.other.merge refs/heads/other; echo "# Report" ;;
-branchpush) git config branch.other.pushRemote /tmp/elsewhere.git; echo "# Report" ;;
-branchremote) git config branch.other.remote /tmp/elsewhere.git; echo "# Report" ;;
+blank) envelope SUCCESS '' ;;
+plain) echo "# Report" ;;
+partial) envelope ERROR '# Partial\n'; exit 3 ;;
+errstatus) envelope ERROR '# Partial\n' ;;
+noresponse) echo '{"status":"SUCCESS"}' ;;
+touch) echo "edit" >>file.txt; report ;;
+link) ln -s no-such-target dangling; report ;;
+hook) echo "#!/bin/sh" >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/hooks/post-checkout"; report ;;
+outside) echo "more" >>../loose.txt; report ;;
+branchcfg) git config branch.other.remote origin; git config branch.other.merge refs/heads/other; report ;;
+branchpush) git config branch.other.pushRemote /tmp/elsewhere.git; report ;;
+branchremote) git config branch.other.remote /tmp/elsewhere.git; report ;;
 aliasnl) git config alias.audit "status
-branch.audit.remote=origin"; echo "# Report" ;;
-mergeopts) git config branch.other.mergeOptions --ff-only; echo "# Report" ;;
-binval) git config alias.bin "$(printf 'x\377c')"; echo "# Report" ;;
-wtadd) git worktree add -q -b concurrent "$(cd "$(git rev-parse --git-common-dir)" && pwd)/../../wt-concurrent"; echo "# Report" ;;
-wtdel) git worktree remove "$(cd "$(git rev-parse --git-common-dir)" && pwd)/../../wt-concurrent" && git branch -q -D concurrent; echo "# Report" ;;
-commit) git -c user.name=t -c user.email=t commit -q --allow-empty -m empty; echo "# Report" ;;
-wtcfg) git config --worktree core.hooksPath /dev/null; echo "# Report" ;;
-inactive) echo '[core] hooksPath = /elsewhere' >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/other.inc"; echo "# Report" ;;
-addorigin) git config --add branch.up.remote origin; echo "# Report" ;;
-included) echo '[remote "origin"] url = /elsewhere.git' >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/extra.inc"; echo "# Report" ;;
-broken) echo "[broken" >>"$(cd "$(git rev-parse --git-common-dir)" && pwd)/config"; echo "# Report" ;;
-cfgmode) chmod 600 "$(cd "$(git rev-parse --git-common-dir)" && pwd)/config"; echo "# Report" ;;
-corecfg) git config core.hooksPath /dev/null; echo "# Report" ;;
-valuecfg) git config core.hooksPath /changed; echo "# Report" ;;
-mode) chmod +x file.txt; echo "# Report" ;;
-odd) echo "more" >>"$ODD_NAME"; echo "# Report" ;;
-*) echo "# Report"; echo "finding" ;;
+branch.audit.remote=origin"; report ;;
+mergeopts) git config branch.other.mergeOptions --ff-only; report ;;
+binval) git config alias.bin "$(printf 'x\377c')"; report ;;
+wtadd) git worktree add -q -b concurrent "$(cd "$(git rev-parse --git-common-dir)" && pwd)/../../wt-concurrent"; report ;;
+wtdel) git worktree remove "$(cd "$(git rev-parse --git-common-dir)" && pwd)/../../wt-concurrent" && git branch -q -D concurrent; report ;;
+commit) git -c user.name=t -c user.email=t commit -q --allow-empty -m empty; report ;;
+wtcfg) git config --worktree core.hooksPath /dev/null; report ;;
+inactive) echo '[core] hooksPath = /elsewhere' >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/other.inc"; report ;;
+addorigin) git config --add branch.up.remote origin; report ;;
+included) echo '[remote "origin"] url = /elsewhere.git' >"$(cd "$(git rev-parse --git-common-dir)" && pwd)/extra.inc"; report ;;
+broken) echo "[broken" >>"$(cd "$(git rev-parse --git-common-dir)" && pwd)/config"; report ;;
+cfgmode) chmod 600 "$(cd "$(git rev-parse --git-common-dir)" && pwd)/config"; report ;;
+corecfg) git config core.hooksPath /dev/null; report ;;
+valuecfg) git config core.hooksPath /changed; report ;;
+mode) chmod +x file.txt; report ;;
+odd) echo "more" >>"$ODD_NAME"; report ;;
+*) report ;;
 esac
 EOF
 chmod +x "$work/bin/agy"
@@ -112,6 +123,9 @@ check() {
 }
 expect success 0 ok
 check test -s "$work/out/report-1.md"
+check test "$(cat "$work/out/report-1.md")" = "# Report
+finding"
+check test "$(jq -r .conversation_id "$work/out/report-1.md.json")" = c-1
 expect space-separated-models 0 spaces
 # expect_old NAME VAR VALUE NEW: a variable of the former name, empty or not, stops the run with exit 2 before any agy
 # call or output file, and the message names NEW, the variable that replaces it.
@@ -153,6 +167,19 @@ expect listing-command-failure 3 listfail
 expect header-only-listing 0 headeronly
 expect agy-failure 4 fail
 expect empty-report 4 empty
+expect blank-response 4 blank
+expect output-that-is-no-envelope 4 plain
+expect envelope-without-a-response 4 noresponse
+expect error-status-with-exit-0 4 errstatus
+expect partial-response-of-a-timeout 4 partial
+check test "$(cat "$work/out/report-$n.md")" = "# Partial"
+# A write of the report that fails part-way leaves a non-empty file, which is not a review.
+mkdir "$work/short"
+printf '#!/bin/sh\ncase $1 in -j) printf cut; exit 5 ;; esac\nexec "%s" "$@"\n' "$(command -v jq)" >"$work/short/jq"
+chmod +x "$work/short/jq"
+PATH=$work/short:$PATH
+expect report-cut-short 4 ok
+PATH=${PATH#"$work/short:"}
 expect changed-tree 5 touch
 check test -s "$work/out/report-$n.md.state"
 echo "a file" >"$work/target/file.txt"
@@ -260,8 +287,8 @@ else
 	echo "SKIP git cases: git is missing"
 fi
 
-# No output path is overwritten: the report, its .err and its .state each stop the run.
-for suffix in "" .err .state; do
+# No output path is overwritten: the report, its .json, its .err and its .state each stop the run.
+for suffix in "" .json .err .state; do
 	n=$((n + 1))
 	: >"$work/out/taken.md$suffix"
 	got=0
