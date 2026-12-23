@@ -3,6 +3,9 @@
 Facts: gororoba-quantum `docs/runbooks/quandela-credit-optimization.md#the-billing-rule` (price), `docs/runbooks/quandela-credit-optimization.md#planning-arithmetic` and
 `docs/notes/quandela/belenos-capabilities.md#3-timing-and-price-laws` (seconds per shape, the coexisting timing fits). This file holds the order of the steps.
 
+The free plan is metered in QPU seconds: 600 a month for Belenos and Ascella together (`docs/runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds`).
+Price a case in seconds against what is left of the month; `plan` still prints credits, the unit of the plan to 2026-11-28.
+
 ## Steps
 
 1. Take t, the per-iteration seconds of the case's shape, from the timing table (`docs/notes/quandela/belenos-capabilities.md#3-timing-and-price-laws`). A shape no
