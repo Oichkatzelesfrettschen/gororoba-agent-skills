@@ -74,7 +74,7 @@ $PYTHON -I scripts/build-packet.py --moment done --session SESSION.jsonl --out D
 The packet is a brief like any other: self-contained, the material marked as data, the answer form at the end. Give
 it to a seat from a directory that holds only the packet (`DIR` above), since several readers open whatever their
 working directory holds. The one exception is a seat meant to check claims against the tree: build with
-`--tree-readable`, launch it in a checkout of that tree alone (a worktree, or a sandbox copy of the commit), and
+`--tree-readable`, launch it in a checkout of that tree alone (a git worktree of the commit), and
 keep the packet outside the tree or in an ignored directory of it. A packet that says the tree is readable goes to
 no seat that lacks it.
 
@@ -106,9 +106,10 @@ says the operator was not asked. When that leaves only the solo seat on work abo
   the last entries, then backwards), run the review procedure of `verify-claims-and-review-work` on it, and write
   the answer in the form below. Record it as "solo counsel: no independent reader".
 - **External CLIs.** Follow `drive-external-agent-clis`: section 10 runs agy with the packet as BRIEF and `DIR` as
-  the directory (`sh SKILL_DIR/scripts/run-adversarial-review.sh DIR/packet.md REPORT DIR`, where SKILL_DIR is that
-  skill's directory); section 11 covers grok and opencode; its "Durable output" section gives the read-only
-  `codex exec -s read-only` form. Each runs with its MCP servers off.
+  the directory (`AGY_REVIEW_MODEL=SLUG sh SKILL_DIR/scripts/run-adversarial-review.sh DIR/packet.md REPORT DIR`, where
+  SKILL_DIR is that skill's directory and SLUG a model calibrated for the moment, since the script's default follows the
+  review tiers); section 11 covers grok and opencode; its "Durable output" section gives the
+  `codex exec` form. Each runs with its MCP servers off.
 - **Claude subagent.** Name the model in the call. The prompt is one sentence: read the packet at its path, answer
   in the form it states, change no file, spawn no subagent. A subagent may open files to check a claim, which the
   advisor tool could not.
@@ -168,6 +169,38 @@ A seat is trusted for a moment after it names the planted defects of `tests/fixt
 classes on `tests/fixtures/known-good`. [references/calibration.md](references/calibration.md) holds the procedure,
 the defects and the passing score. Calibrate a seat before its first real consult, after a change of its model or of
 the packet's wording, and write each prediction before its run.
+
+## 7. Night questions
+
+An operator who sleeps answers no question, and a question asked then can expire unseen. Where the operator sets quiet
+hours, a hook refuses the question tool inside them and points here. By day the question tool blocks as usual.
+
+First sort each decision. **Held for the operator:** anything that spends money, deletes, needs elevation or hardware,
+submits or sends something outside, merges where the operator is consulted first, or edits the operator's settings or
+guides; also a choice whose undo step is unknown. **Open to the night panel:** a reversible choice inside the authority
+the task already has. The panel's answer is advice to the agent. It is never the operator's approval, and it widens no
+authority.
+
+For a choice open to the panel:
+
+1. Write the options file: the question with the facts that force it, one decision a question, then one heading
+   `F<number>` an option that claims "this option is right", with three lines under it. `Justification:` names the
+   evidence that favors it, `Falsifier:` the observation that would overturn it, `Undo:` the step that reverses it.
+   Leave the preferred option unmarked, since a stated preference anchors the readers.
+2. Run each falsifier that a local check can decide before any reader sees the file, and write its result in.
+3. Give the packet (`--moment verdict --findings OPTIONS`) to at least two seats of different families, then to the
+   advisor tool while it answers, with the reports in view. `references/local.md` names the seats and the launcher.
+4. Reconcile option by option: open the evidence behind each ruling, and strike an option its falsifier or an opened
+   piece of evidence refutes. What survives decides. One survivor is carried out. Of several, take the one that is
+   cheapest to undo. With none, with fewer than two usable reports, or with a split that no evidence breaks, hold the
+   question.
+5. Log the decision before acting on it: the question, each option with its justification and the result of its
+   falsifier, each seat's ruling, what survived, the choice, and the undo step.
+
+After the first logged decision or held question of a night, schedule one one-shot prompt just after the quiet hours,
+name its id in the reply, and go on with work that does not wait. The prompt lists the night's logged decisions, so the
+operator can reverse any of them, and asks each held question through the question tool. A schedule that lives in the session ends with it:
+write the held question into the log as well.
 
 ## Checks
 

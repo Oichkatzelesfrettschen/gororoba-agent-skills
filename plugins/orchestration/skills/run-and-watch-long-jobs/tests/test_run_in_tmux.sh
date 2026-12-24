@@ -11,6 +11,7 @@ trap 'rm -r -- "$work"' EXIT
 mkdir "$work/bin" "$work/a b" "$work/t m p"
 cat >"$work/bin/tmux" <<'EOF'
 #!/bin/sh
+printf '%s\n' "$*" >>"$FAKE_TMUX_CALLS.args"
 case $1 in
 start-server) exit 0 ;;
 has-session) [ -n "${FAKE_TMUX_HAS_SESSION:-}" ] || exit 1 ;;
@@ -63,6 +64,9 @@ PATH="$work/bin:$PATH" HOME="$work" TMPDIR="$work/t m p" FAKE_TMUX_HAS_SESSION=1
 	fail "launch into an existing session: $(cat "$work/out4")"
 grep -qxF new-window "$work/calls" || fail "an existing session did not get a new window"
 grep -qxF in-window "$work/a b/window.log" || fail "the window command did not run"
+# A bare -t t would also match a session such as t-other by prefix.
+grep -q '^has-session -t =t$' "$work/calls.args" || fail "has-session names the session by prefix"
+grep -q '^new-window -t =t: ' "$work/calls.args" || fail "new-window names the session by prefix"
 status=0
 PATH="$work/bin:$PATH" HOME="$work" TMPDIR="$work/t m p" FAKE_TMUX_HAS_SESSION=1 FAKE_TMUX_FAIL=1 bash "$script" \
 	--session t --cwd "$work/a b" --log "$work/a b/failed2.log" --command true >"$work/out5" 2>&1 || status=$?

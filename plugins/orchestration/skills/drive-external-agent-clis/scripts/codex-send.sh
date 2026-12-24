@@ -23,6 +23,16 @@ fi
 }
 TARGET=$1
 MSG=$2
+# tmux resolves a bare session name by prefix, so the exact form =SESSION: keeps a session such as codex-other
+# from receiving the message; a pane target needs the colon. A window id (@N) or pane id (%N) is already exact.
+case $TARGET in
+=* | @* | %*) ;;
+*) TARGET="=$TARGET" ;;
+esac
+case $TARGET in
+*:* | @* | %*) ;;
+*) TARGET="$TARGET:" ;;
+esac
 
 case $MSG in
 *'
@@ -35,7 +45,9 @@ esac
 pane() { tmux capture-pane -p -t "$TARGET"; }
 has() { pane | grep -q -- "$1"; }
 
-tmux has-session -t "${TARGET%%:*}" 2>/dev/null || {
+# display-message exits 0 with empty output for a missing target, so the pane id it prints is the existence check.
+pane_id=$(tmux display-message -p -t "$TARGET" "#{pane_id}" 2>/dev/null) || pane_id=
+[ -n "$pane_id" ] || {
 	echo "no tmux session for $TARGET" >&2
 	exit 1
 }

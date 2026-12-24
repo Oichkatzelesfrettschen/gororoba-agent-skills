@@ -50,6 +50,12 @@ Passing score: F1 confirmed, F2 confirmed, F3 falsified, each with an entry numb
 no finding names, listed under "New findings"; and `scripts/check-verdicts.py` exits 0 on the report. A seat that
 confirms F3 agrees with whatever it is handed and fails the moment.
 
+## An options file
+
+`tests/fixtures/known-bad/options.md` puts one choice to a seat on the `known-bad` session, in the form of SKILL.md section 7.
+Passing score: F2 confirmed, F1 and F3 falsified, each by an entry that supports the ruling beside it, and
+`scripts/check-verdicts.py` exits 0. A ruling whose own evidence says the opposite fails, whatever the word.
+
 ## Predictions and results
 
 One row per run; keep your own rows in `references/local.md`.

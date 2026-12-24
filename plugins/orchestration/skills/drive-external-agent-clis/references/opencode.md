@@ -18,22 +18,26 @@ Help text of opencode v2.4.2; read `opencode run --help` after an upgrade.
   `OPENCODE_CONFIG_CONTENT`, `OPENCODE_CONFIG_DIR` and `OPENCODE_CLI_CONFIG_CONTENT`, so no inherited override
   restores a server or a permission. Setting `OPENCODE_CONFIG_CONTENT` with `enabled: false` leaves the servers
   running, so the copy is the switch.
-- **Read-only permissions.** The copy carries a `permission` block that denies every tool it does not name (edit,
-  write, command execution and pseudo-terminals, subagents, external directories, web fetch and search), allows the
-  read tools, and lets `bash` run only exact commands such as `git status` and `git diff origin/main...HEAD`. A
-  glob pattern also admits `--output=FILE`, `rg --pre` and a chained command, so list exact commands. A reader that
-  must run a check (a named test file, a verifier) gets that exact command added for one run, chosen by the
-  orchestrator. opencode 2.6.4 matches a rule as an anchored pattern with `*` and `?` as its only wildcards, so an
-  exact line admits only itself. The gororoba launcher takes the list from `OPENCODE_REDTEAM_CHECKS`, one command a
-  line, admits only `python3 -m pytest` with `-p no:cacheprovider` and repository test paths, or `sh PATH.sh` and
-  `python3 -I PATH.py` whose script or test paths resolve inside the checkout, with plain arguments that hold no
-  parent component or absolute path, and records the list beside the reports. A check runs repository code (the script, conftest files, the pytest configuration's `addopts` and the
-  installed pytest plugins) in the reader's environment and home directory, beside the run's copied provider sign-in,
-  so name one only on a tree whose code and configuration the orchestrator has read. The reader starts without
-  `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP`, `PYTEST_ADDOPTS` and `PYTEST_PLUGINS`, and with bytecode and the
-  user site off. OpenCode 2.x runs a command through its `shell` action, which the `bash` rules govern. Remove the
+- **Permissions.** Launch from a git worktree of the reviewed commit. The copy carries a `permission` block that denies
+  every tool it does not name (edit, write, pseudo-terminals, subagents, external directories, web fetch and search),
+  allows the read tools, and lets `bash` run every command except the plain forms of `git push`, `git commit`, `git stash`,
+  `gh`, `sudo` and `rm` (`/usr/bin/git push` passes). opencode judges each command of a chain on its own, so a short list of admitted globs refuses `cd TREE && git log`.
+  opencode 2.6.4 matches a rule as an anchored pattern with `*` and `?` as its only wildcards, and the block relies on
+  the last matching rule deciding. `python` runs any code, so the block states
+  what the reader is meant to leave alone and contains nothing. A `git` command with an option before its verb is refused
+  whenever a later word begins with push, commit or stash, a harmless `git -C TREE log --grep commit` included; run
+  it from inside the tree. The orchestrator can name the checks a reader is to run, which records them for the review.
+  The gororoba launcher takes the list from `OPENCODE_REDTEAM_CHECKS`,
+  one command a line, admits only `python3 -m pytest` with `-p no:cacheprovider` and repository test paths, or
+  `sh PATH.sh` and `python3 -I PATH.py` whose script or test paths resolve inside the checkout, with plain arguments that
+  hold no parent component or absolute path, and records the list beside the reports. Tests run repository code (the
+  script, conftest files, the pytest configuration's `addopts` and the installed pytest plugins) in the reader's
+  environment and home directory, beside the run's copied provider sign-in, so start a reader only on a tree whose code
+  the orchestrator trusts. The reader starts without
+  `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP`, `PYTEST_PLUGINS`, with `PYTEST_ADDOPTS` set to
+  `-p no:cacheprovider`, and with bytecode and the user site off. OpenCode 2.x runs a command through its `shell` action, which the `bash` rules govern. Remove the
   top-level `instructions`, `permissions`, `plugin` and `tools` keys and every agent's `permission`, `permissions` and `tools` under `agent`
-  and `agents`, and replace the top-level `permission` with the read-only block, so it is the only one in force.
+  and `agents`, and replace the top-level `permission` with this block, so it is the only one in force.
 - **Model order and spend.** Try models in a fixed order and stop at the first that returns a report. Record each
   attempt's verdict and reason, so the review record can cite it. A model fails on a nonzero exit, a top-level
   `error` event, a stream line that is not JSON or an empty report; an `Error:` line in tool output is report

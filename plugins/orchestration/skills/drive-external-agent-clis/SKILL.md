@@ -1,6 +1,6 @@
 ---
 name: drive-external-agent-clis
-description: Drive external agent CLIs from an orchestrating session - the OpenAI Codex CLI as worker and reviewer, the agy (Antigravity, Gemini) CLI as adversarial reviewer, and grok and opencode as further readers. Covers durable report files and recovery of a lost report, runtime discovery of models, efforts and speed tiers, one-shot codex exec and resume, long tmux programs steered by /goal and a goal file, answering agent questions, cheap monitoring, handoff, the MCP-off switch of each CLI, and the agy adversarial review (preflight, brief with claims and falsifiers, sandboxed run, tree check, calibration on known-bad and known-good fixtures, reconciliation of every finding against the source). Use when delegating to or reviewing with codex, agy, grok or opencode, when the operator asks for an adversarial review or a hostile read of a skill, brief, plan, diff or record, or when a run stalls or loses its report.
+description: Drive external agent CLIs from an orchestrating session - the OpenAI Codex CLI as worker and reviewer, the agy (Antigravity, Gemini) CLI as adversarial reviewer, and grok and opencode as further readers. Covers durable report files and recovery of a lost report, runtime discovery of models, efforts and speed tiers, one-shot codex exec and resume, long tmux programs steered by /goal and a goal file, answering agent questions, cheap monitoring, handoff, the MCP-off switch of each CLI, and the agy adversarial review (preflight, brief with claims and falsifiers, host run in a git worktree, tree check, calibration on known-bad and known-good fixtures, reconciliation of every finding against the source). Use when delegating to or reviewing with codex, agy, grok or opencode, when the operator asks for an adversarial review or a hostile read of a skill, brief, plan, diff or record, or when a run stalls or loses its report.
 ---
 
 # Drive external agent CLIs
@@ -27,7 +27,8 @@ tokens a second time.
   Launch one only for work the operator asked that CLI to do or a standing rule assigns to it, on a tree the
   operator has cleared for that provider.
 - Make the shell write the file in the command itself:
-  `codex exec -m SLUG -s read-only -C DIR -o REPORT.md "$(cat BRIEF)" </dev/null`
+  `codex exec -m SLUG -s danger-full-access -c approval_policy=never -C WORKTREE -o REPORT.md "$(cat BRIEF)" </dev/null`
+  (a reviewer runs the tests; WORKTREE is a git worktree of the reviewed commit)
   and `agy --model SLUG -p "$(cat BRIEF)" </dev/null >REPORT.md 2>REPORT.err`.
   Never route a report through an orchestrator variable, a promise callback or
   a pipe that ends in the orchestrator first.
@@ -366,8 +367,9 @@ from delegation by cost.
 ## 10. Adversarial review with agy
 
 An adversarial review reads an artifact to break it. Its report is a list of claims about the artifact, and each claim is
-checked against the source before it changes anything. The reader is `agy` on `gemini-4-neon-low`,
-run sandboxed from the directory under review.
+checked against the source before it changes anything. The reader is `agy` on `gemini-helium-medium`,
+or on `gemini-4-neon-high` for a change of the highest review tier, run on the host from a git worktree of the reviewed
+commit, with no sandbox flag, so it can run the code and its tests.
 
 The review is static. It finds what the text gets wrong: a dead path, an absent tool, a false cited claim, a stale
 fact, a leaked private fact, a missing gate. It is not a red team, since no agent follows the artifact while an
@@ -394,7 +396,7 @@ section owns the run script, the attack order for a skill, and the calibration.
    `sh SKILL_DIR/scripts/run-adversarial-review.sh BRIEF REPORT [DIR]`. The script checks that `agy models` lists the slug,
    that `agy mcp list` reads every server `disabled`, and that REPORT, REPORT.json, REPORT.err and REPORT.state do not exist;
    records the state of DIR; runs
-   `agy --model SLUG --sandbox --print-timeout LIMIT --output-format json -p "$(cat BRIEF)" </dev/null >REPORT.json 2>REPORT.err`
+   `agy --model SLUG --print-timeout LIMIT --output-format json -p "$(cat BRIEF)" </dev/null >REPORT.json 2>REPORT.err`
    from DIR; writes the envelope's `response` to REPORT with `jq`, so REPORT.json keeps the conversation id and the token
    counts of the run;
    and compares the state of DIR afterwards.
@@ -432,12 +434,12 @@ section owns the run script, the attack order for a skill, and the calibration.
   review rules admit that slug for the change, or on the operator's word for that review.
 - The brief carries no session history. A reader arrives with no memory of the work, so every path is absolute and
   every number stands beside the path it comes from.
-- The reader changes no file, starts no provider job or cloud resource and spawns no subagent; the brief says so.
-  `--sandbox` restricts its terminal, and exit 5 reports a change the script can see. The check reads the tracked,
+- The reader edits no tracked file, starts no provider job or cloud resource and spawns no subagent; the brief says so.
+  Nothing confines its terminal, so the brief also bars every credential file; exit 5 reports a change the script can see. The check reads the tracked,
   staged and untracked entries of the whole work tree and hooks, and every config file of the repository (the common config, each `config.worktree` and each included
   file) byte for byte. A concurrent `git worktree add -b` or `git branch -d` in a shared checkout writes branch tracking
   entries and so fails the run; the script then says the change is tracking entries alone, and a rerun settles it. It does not
-  read ignored files, empty untracked directories or other files outside the work tree, and it detects a change without preventing one. A review copy is the containment when every write matters.
+  read ignored files, empty untracked directories or other files outside the work tree, and it detects a change without preventing one. When every write matters, run the reader on a machine or account that holds nothing else.
 - On a host that takes no jobs, the brief limits the reader to reading (`ls`, `cat`, `rg`, `git log`,
   `git diff`, `command -v`) and names the remote host for any computation.
 - Ask the reader for the category and location of a private fact, never its value.
@@ -461,9 +463,12 @@ run script.
 `grok` and `opencode` serve as further readers. A further reader runs in a later pass: it reads the head that exists once the earlier findings are resolved, on a brief that carries their dispositions, never the first head again. Each runs with its MCP tools refused (grok's
 servers still start; opencode runs on a configuration without them) and its skills on, writes its report through its own command, and has its report reconciled like any other.
 
-- `references/grok.md`: the tmux launch, the working-directory rule and the MCP deny pattern.
-- `references/opencode.md`: a standalone run on a configuration copy without MCP servers and with a read-only
-  permission block, model fallback and the allowance check before a paid model.
+Every further reader starts in a git worktree of the reviewed commit with a shell, git and the repository's interpreter
+and tests; the brief bars edits and credential files.
+
+- `references/grok.md`: the tmux launch, the worktree and the deny rules.
+- `references/opencode.md`: a standalone run on a configuration copy without MCP servers and with a permission block
+  of a full shell and no edit tool, model fallback and the allowance check before a paid model.
 
 ## References
 

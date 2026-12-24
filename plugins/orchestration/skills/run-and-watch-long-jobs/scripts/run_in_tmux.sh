@@ -83,8 +83,9 @@ chmod 700 "$RUNNER"
 # The runner goes to tmux as two words, which tmux executes without a shell, so a TMPDIR with a space survives.
 tmux start-server || { rm -f -- "$RUNNER"; exit 1; }
 
-if tmux has-session -t "$SESSION" 2>/dev/null; then
-  tmux new-window -t "$SESSION" -n "$WINDOW" -c "$CWD" bash "$RUNNER" || { rm -f -- "$RUNNER"; exit 1; }
+# =NAME matches the session exactly; a bare name would also match a session it is a prefix of.
+if tmux has-session -t "=$SESSION" 2>/dev/null; then
+  tmux new-window -t "=$SESSION:" -n "$WINDOW" -c "$CWD" bash "$RUNNER" || { rm -f -- "$RUNNER"; exit 1; }
 else
   tmux new-session -d -s "$SESSION" -n "$WINDOW" -c "$CWD" bash "$RUNNER" || { rm -f -- "$RUNNER"; exit 1; }
 fi

@@ -17,7 +17,7 @@ Facts and thresholds: gororoba-quantum `docs/notes/quandela/belenos-capabilities
    function `routing_gate`, PR 1038): the median `in_block_cone` and `tvd_cone_from_ideal` of the job's valid source-20
    entries against the retained baseline envelope. A failing job reads "routing collapsed, mechanisms unread" and carries no
    mechanism verdict. A mesh the baseline never served has no gate; say so.
-6. The charge equals the billing rule (`docs/runbooks/quandela-credit-optimization.md#the-billing-rule`); a departure is a change in the rule.
+6. The rise of `duration_seconds` in `qd_usage` equals the `duration` of the job (`docs/runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds`); a departure is a change in the rule.
 
 ## Rules of analysis
 

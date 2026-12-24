@@ -12,7 +12,7 @@ Each rule names the record that taught it; the figures live in the cited homes. 
 | The designed path never reaches the chip | the compiled mesh changes all phases but the occupied column (`docs/notes/quandela/strategy.md#4-circuits-from-first-principles`, jobs 1d7160c1 and e5b74123) |
 | A seed is a setting | the same circuit and seed return the same mesh; different seeds differ (`docs/notes/quandela/belenos-capabilities.md#1-chip`, row "Mesh determinism") |
 | Source moves the mesh | a contrast between sources is confounded with the mesh (`docs/notes/quandela/belenos-capabilities.md#1-chip`, row "Mesh per source") |
-| A cut job | a job stopped at the limit bills the ceiling; put the spare iteration last (`docs/runbooks/quandela-credit-optimization.md#pitfalls-that-change-what-a-job-does`) |
+| A cut job | a job stopped at the limit costs the seconds it ran and loses the iteration in progress; put the spare iteration last (`docs/runbooks/quandela-credit-optimization.md#pitfalls-that-change-what-a-job-does`) |
 | Coincidence cost | shots per sample grow steeply with photons (`docs/notes/quandela/belenos-capabilities.md#5-what-we-can-program`) |
 | Queue time | `duration` counts from `start_time`; a packed job that waited reported only its run time |
 | Binary presence saturates | a presence indicator at a count threshold hid a click amplification of one arm (`docs/notes/quandela/belenos-capabilities.md#1-chip`, row "Continuous click contrast"); compare raw clicks when every entry passes the threshold |
@@ -21,10 +21,10 @@ Each rule names the record that taught it; the figures live in the cited homes. 
 | Surface drift | `qd_surface.py diff` exits 1 on a field-class or policy change, including mitigation lists and Explorer price, limit and lock (PR 1044) |
 | Absent architecture | `specs.architecture` is intermittently absent (`docs/notes/quandela/belenos-capabilities.md#1-chip`, last row); `live_mesh` refuses, and a seeded case plans on the carried copy (PR 1038) |
 | HOM below the floor | a two-photon visibility claim carries the `hom_warning` (`docs/notes/quandela/belenos-capabilities.md#1-chip`) |
-| Simulator jobs are not free | a completed `sim:belenos` job bills a credit; local SLOS costs nothing |
+| Simulator jobs need an approved case | a `sim:*` job uses no QPU seconds, runs at most 300 s, and is a provider job all the same; local SLOS needs no case |
 | Zero-charge failures | an errored or canceled job can leave the usage report unchanged (`docs/runbooks/quandela-credit-optimization.md#the-billing-rule`) |
 | Untrusted service data | `perceval.serialization.deserialize` evaluates parameter expressions through sympy and a deprecated branch calls `__import__`; the runner parses counts and meshes itself |
 | Token in a body | the runner refuses a job body that contains the token |
 | Version skew | the runner pins Perceval 1.3.1 while the server reports 1.3.0 (`docs/notes/quandela/belenos-capabilities.md#1-chip`) |
-| One long iteration | it bills its own shots as the job's ceiling; samples spread over equal iterations are nearly free |
+| One long iteration | it sets the credit ceiling that `plan` prints and saves only the start of the others; samples spread over equal iterations cost little time |
 | Lost POST answer | phase `post_outcome_unknown` has no job id; `submit` refuses the directory, and `recover` accepts phase `posted` only; read the job list and report |

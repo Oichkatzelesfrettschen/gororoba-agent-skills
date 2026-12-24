@@ -34,14 +34,14 @@ if [[ -z "$SESSION" ]]; then
   exit 0
 fi
 
-if ! tmux has-session -t "$SESSION" >/dev/null 2>&1; then
+if ! tmux has-session -t "=$SESSION" >/dev/null 2>&1; then
   echo "missing session: $SESSION"
   exit 1
 fi
 
 echo
 echo "windows for $SESSION:"
-tmux list-windows -t "$SESSION" -F '#{window_index}:#{window_name} active=#{window_active} panes=#{window_panes}'
+tmux list-windows -t "=$SESSION" -F '#{window_index}:#{window_name} active=#{window_active} panes=#{window_panes}'
 
 echo
 echo "tail (last $LINES lines) per pane:"

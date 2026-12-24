@@ -1,19 +1,21 @@
 #!/bin/sh
-# Run one agy adversarial review: preflight, the sandboxed reader with its report written by the command, and a tree check.
+# Run one agy adversarial review: preflight, the reader on the host with its report written by the command, and a tree check.
 # Usage: run-adversarial-review.sh BRIEF REPORT [DIR]
 #   BRIEF   the filled brief (references/brief-template.md)
 #   REPORT  the report path, in an existing directory. REPORT, REPORT.json (agy's JSON envelope: the response, the
 #           conversation id and the token counts), REPORT.err (agy's stderr) and REPORT.state (the tree difference
 #           when DIR changed) must not exist.
 #   DIR     the directory under review and agy's working directory (default: the current directory)
-# Environment: AGY_REVIEW_MODEL (default gemini-4-neon-low), AGY_REVIEW_TIMEOUT (default 30m).
+# Environment: AGY_REVIEW_MODEL (default gemini-helium-medium), AGY_REVIEW_TIMEOUT (default 30m).
 # Exit status: 0 a non-empty report and no change seen in DIR; 2 usage, a missing tool, a missing path or a variable
 #   of the former name AGY_RED_TEAM_*;
 #   3 preflight failed (a listing command failed or printed an unread shape, the slug is absent, a server is not
 #   disabled, or an output path exists); 4 agy failed, printed no JSON envelope of status SUCCESS or an empty
 #   response; 5 DIR changed during the run;
 #   129, 130 and 143 on SIGHUP, SIGINT and SIGTERM.
-# The tree check detects a change and prevents none: the sandbox flag and a review copy are the containment.
+# The reader runs on the host without agy's --sandbox, so it can run the repository's interpreter and tests; give DIR as a
+# git worktree of the reviewed commit. The tree check detects a change and prevents none, and nothing contains a write
+# outside DIR.
 set -eu
 [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: run-adversarial-review.sh BRIEF REPORT [DIR]" >&2; exit 2; }
 brief=$1
@@ -24,7 +26,7 @@ if [ -n "${AGY_RED_TEAM_MODEL+set}" ] || [ -n "${AGY_RED_TEAM_TIMEOUT+set}" ]; t
 	echo "run-adversarial-review: AGY_RED_TEAM_MODEL and AGY_RED_TEAM_TIMEOUT are renamed AGY_REVIEW_MODEL and AGY_REVIEW_TIMEOUT" >&2
 	exit 2
 fi
-slug=${AGY_REVIEW_MODEL:-gemini-4-neon-low}
+slug=${AGY_REVIEW_MODEL:-gemini-helium-medium}
 limit=${AGY_REVIEW_TIMEOUT:-30m}
 need() { command -v "$1" >/dev/null 2>&1 || { echo "run-adversarial-review: $1 is missing" >&2; exit 2; }; }
 need agy
@@ -107,7 +109,8 @@ state() {
 		# checksum of its values, which names a changed entry in REPORT.state without copying a value there.
 		for f in "$common/config" "$common/config.worktree" "$common"/worktrees/*/config.worktree $(include_targets); do
 			[ -e "$f" ] || continue
-			ls -ld "$f" 2>&1 || true
+			# Mode and path alone: git branch -D rewrites the config with the same bytes, and cksum compares the bytes.
+			printf '%s %s\n' "$(ls -ld "$f" 2>&1 | cut -d' ' -f1)" "$f"
 			cksum "$f" 2>&1 || echo "unreadable $f"
 			{ git config --file "$f" --name-only --list 2>/dev/null || echo "unparsed $f"; } | sort -u |
 				while IFS= read -r k; do
@@ -135,7 +138,7 @@ status=0
 (
 	set -C
 	cd "$dir"
-	agy --model "$slug" --sandbox --print-timeout "$limit" --output-format json -p "$(cat "$brief")" </dev/null >"$report.json" 2>"$report.err"
+	agy --model "$slug" --print-timeout "$limit" --output-format json -p "$(cat "$brief")" </dev/null >"$report.json" 2>"$report.err"
 ) || status=$?
 # The report is the envelope's response, a partial one included; a shape this filter does not read leaves it empty.
 verdict=$(jq -r 'if type == "object" and (.response | type) == "string" then .status // "absent" else "unread" end' "$report.json" 2>/dev/null) || verdict=unread

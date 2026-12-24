@@ -41,8 +41,8 @@ case "${1:-}" in
 models)
 	case $mode in
 	noslug) ;;
-	spaces) printf 'gemini-4-neon-low  Gemini 4 Neon (Low)\n' ;;
-	*) printf 'gemini-4-neon-low\tGemini 4 Neon (Low)\n' ;;
+	spaces) printf 'gemini-helium-medium  Gemini Helium (Medium)\n' ;;
+	*) printf 'gemini-helium-medium\tGemini Helium (Medium)\n' ;;
 	esac
 	printf 'gemini-4-carbon-low\tGemini 4 Carbon (Low)\n'
 	exit 0
@@ -104,13 +104,18 @@ export PATH
 
 failures=0
 n=0
-# expect NAME WANT MODE: run the script under FAKE_AGY=MODE with a fresh report path and compare its exit status.
+# expect NAME WANT MODE: run the script under FAKE_AGY=MODE with a fresh report path and compare its exit status; a
+# mismatch prints the script's stderr and its state file, so a failure that does not repeat still names its cause.
 expect() {
 	n=$((n + 1))
 	got=0
-	FAKE_AGY=$3 sh "$script" "$work/brief.md" "$work/out/report-$n.md" "$work/target" >/dev/null 2>&1 || got=$?
+	FAKE_AGY=$3 sh "$script" "$work/brief.md" "$work/out/report-$n.md" "$work/target" >/dev/null 2>"$work/err-$n" || got=$?
 	if [ "$got" -ne "$2" ]; then
 		echo "FAIL $1: exit $got, want $2"
+		sed 's/^/  stderr: /' "$work/err-$n"
+		if [ -f "$work/out/report-$n.md.state" ]; then
+			sed 's/^/  state: /' "$work/out/report-$n.md.state"
+		fi
 		failures=$((failures + 1))
 	fi
 }
@@ -226,6 +231,9 @@ if command -v git >/dev/null 2>&1; then
 	git -C "$work/target" config --unset branch.other.pushRemote
 	# A real concurrent worktree creation and removal in a repository of one worktree.
 	expect concurrent-worktree-add 0 wtadd
+	# The removal's branch -D rewrites the config with the same bytes; an mtime in another minute than the rewrite's
+	# made the listing differ, so the config's mtime is set years back before it.
+	touch -t 202001010000 "$work/target/.git/config"
 	expect concurrent-worktree-remove 0 wtdel
 	expect branch-remote-elsewhere 5 branchremote
 	git -C "$work/target" config branch.other.remote origin

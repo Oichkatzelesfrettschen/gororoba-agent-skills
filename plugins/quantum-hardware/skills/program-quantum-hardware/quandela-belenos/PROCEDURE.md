@@ -1,10 +1,10 @@
-Scope (formerly the `program-quandela-belenos` skill): Design, size, approve, plan, submit, collect, recover, validate and analyze Quandela Belenos jobs (qpu:belenos, sim:belenos, sim:slos, sim:sampling, qpu:ascella) through qd_platform.py and local Perceval SLOS - the 24-mode mesh, source modes against the light cone, iterated settings, heralds and postselection, mitigations, the routing-health gate and credit price. Use for photonic linear optics, mesh, source, detector or HOM physics, a photonic encoding of a matrix or hypercomplex block, or a Belenos result.
+Scope (formerly the `program-quandela-belenos` skill): Design, size, approve, plan, submit, collect, recover, validate and analyze Quandela Belenos jobs (qpu:belenos, sim:belenos, sim:slos, sim:sampling, qpu:ascella) through qd_platform.py and local Perceval SLOS - the 24-mode mesh, source modes against the light cone, iterated settings, heralds and postselection, mitigations, the routing-health gate and the price in QPU seconds. Use for photonic linear optics, mesh, source, detector or HOM physics, a photonic encoding of a matrix or hypercomplex block, or a Belenos result.
 
 # Program Quandela Belenos
 
-Belenos is one fixed mesh with few source modes, threshold detectors, a per-job time limit and a per-job price that dwarfs the
-per-shot price. A job pays for its settings, so fill one job with settings, price the largest shot cap, and let a local
-simulation answer what the chip cannot add to.
+Belenos is one fixed mesh with few source modes, threshold detectors, a per-job time limit and a monthly allotment in QPU seconds.
+Each setting costs seconds before its first sample, and samples cost little beside that, so choose the settings first, give each many samples, and let a
+local simulation answer what the chip cannot add to.
 
 Facts (chip, job fields, mitigations, timing, runner checks, primitives) live in gororoba-quantum
 `docs/notes/quandela/belenos-capabilities.md`; every figure is read there, never copied here. Repository rules in gororoba-quantum `AGENTS.md` ("Hardware services",
@@ -23,9 +23,14 @@ approver's rule for outside reads governs the request.
 
 ## Hard gates
 
-- Every provider job, `sim:*` included (it bills a credit), waits for the approver's approval of a written case: quantity, why a local
-  simulation cannot answer it, backend, shots, expected seconds and credits. `plan`, `review`, `observe`, `snapshot`, `runs`,
+- Every provider job, `sim:*` included, waits for the approver's approval of a written case: quantity, why a local
+  simulation cannot answer it, backend, shots, and expected QPU seconds against the seconds left of the month. The free plan is metered in
+  seconds (600 a month for Belenos and Ascella together, read 2026-12-22); simulators use none, and credits pay for nothing (offer record of 2026-11-30; no job has used credits since).
+  `plan`, `review`, `observe`, `snapshot`, `runs`,
   usage and the platform reads need none.
+- Results are licensed for the customer's internal needs, and the terms count them among confidential information (terms of 2026-11-15, Article 11.4 and the definitions), so a new run stays in private storage until
+  Quandela confirms that it may be published, or the owner decides otherwise with the terms at hand.
+  Use the console and the API alone, and never read the portal's script files (Articles 7.4, 10.2).
 - A seed that explores a new mesh comes from a QRNG draw (`scripts/anu_qrng.py draw`); the case cites draw file and index. A
   seed that reproduces a known mesh keeps its identifier.
 - The token lives in the file `QUANDELA_TOKEN_FILE` names, outside every checkout; no body, log or record carries it. Never call
@@ -78,7 +83,7 @@ stays within the service's name limit (`docs/notes/quandela/belenos-capabilities
     "$PYTHON" scripts/qd_platform.py plan CASE_DIR --platform qpu:belenos \
       --max-credits C --expected-seconds S --per-job-credits P [--admit-status STATUS]
     ```
-    `C`, `S` and `P` come from the written case; `--admit-status` names a status besides `available` that the case admits
+    The three flags still read the credit prices of the earlier plan: `C` is the ceiling that `plan` prints and `P` is 1. `S` comes from the written case; `plan` does not compare it with the seconds left of the month, so do that by hand before the case goes to the approver; `--admit-status` names a status besides `available` that the case admits
     (for example `running`). A refusal (absent `specs.architecture` on a mesh case, status `calibration`, `maintenance` or `unreachable`, a
     credit ceiling above `C`) is a finding to report, never a flag to bypass. Read the credit ceiling, the payload version basis,
     the architecture source and the HOM warning. The plan output goes to the approver with the written case; the next step waits
@@ -98,14 +103,19 @@ stays within the service's name limit (`docs/notes/quandela/belenos-capabilities
     `qd_usage` tool of `scripts/qd_mcp_server.py` and platform reads) for the case's job name, report what it shows, and leave the directory untouched. No runner
     command attaches a found job id to that checkpoint (open item for the approver).
 14. **Validate before analysis** ([references/analysis-and-validation.md](references/analysis-and-validation.md)).
-15. **Retain and claim.** The run enters `docs/state/research_state.json` with the change that retains it; the claim that
+15. **Retain and claim.** A run stays in private storage while the publication hold of the hard gates stands. Once it may be public, it enters `docs/state/research_state.json` with the change that retains it; the claim that
     interprets it is a later change, with its evidence class.
 
 ## Decision rules
 
+- **Openings, input modes and dark counts.** Open the job on another mesh than the one under test and drop that setting: an opening on mesh 29dc6ef8 at
+  10,000 samples failed six times of six (`docs/evidence/quandela/opening-states/README.md`). Name one input mode at most, the one the circuit already uses; a job that switches between
+  modes lost its routing on 2026-11-28 (`docs/design/belenos-input-override-case.md`). Before a send, compare the live dark counts with those of stored submissions: a chip in maintenance
+  showed 42,900 a second in the mean of the detectors of qpu:ascella, against a mean of at most 2,827 in any of its 55 stored submissions, while HOM and g2 looked normal. The rule on openings is
+  exploratory: 16 settings of one mesh in three jobs.
 - **Local SLOS or QPU.** The QPU earns a job where the compiled mesh, heaters, detectors or photon source is the quantity.
-- **Iterations or jobs.** Pack settings that differ only in parameters, input state, input mode, budgets and seeds into one
-  job; another circuit structure, photon filter or mitigation list needs another job.
+- **Iterations or jobs.** Pack settings that differ only in parameters, budgets and seeds into one
+  job; switching input modes in a job is unproved since 2026-11-28. Another circuit structure, photon filter or mitigation list needs another job.
 - **Photons.** Coincident photons multiply shots per sample; read the measured ladder (`docs/notes/quandela/belenos-capabilities.md#5-what-we-can-program`).
 - **Two-photon blocks.** Read HOM against the `hom_warning` floor at the plan; a two-photon claim says so.
 - **Mesh variance.** A seed is a hardware setting; a comparison between meshes measures their variance with replicate seeds.
