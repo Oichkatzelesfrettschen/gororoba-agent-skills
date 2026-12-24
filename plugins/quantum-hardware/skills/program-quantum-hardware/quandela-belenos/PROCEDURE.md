@@ -29,7 +29,7 @@ approver's rule for outside reads governs the request.
   `plan`, `review`, `observe`, `snapshot`, `runs`,
   usage and the platform reads need none.
 - Results are licensed for the customer's internal needs, and the terms count them among confidential information (terms of 2026-11-15, Article 11.4 and the definitions), so a new run stays in private storage until
-  Quandela confirms that it may be published, or the owner decides otherwise with the terms at hand.
+  Quandela confirms that it may be published, or the owner decides otherwise with the terms at hand. New analysis of the runs already public may be published (decided 2026-12-24).
   Use the console and the API alone, and never read the portal's script files (Articles 7.4, 10.2).
 - A seed that explores a new mesh comes from a QRNG draw (`scripts/anu_qrng.py draw`); the case cites draw file and index. A
   seed that reproduces a known mesh keeps its identifier.
@@ -83,7 +83,7 @@ stays within the service's name limit (`docs/notes/quandela/belenos-capabilities
     "$PYTHON" scripts/qd_platform.py plan CASE_DIR --platform qpu:belenos \
       --max-credits C --expected-seconds S --per-job-credits P [--admit-status STATUS]
     ```
-    The three flags still read the credit prices of the earlier plan: `C` is the ceiling that `plan` prints and `P` is 1. `S` comes from the written case; `plan` does not compare it with the seconds left of the month, so do that by hand before the case goes to the approver; `--admit-status` names a status besides `available` that the case admits
+    The three flags still read the credit prices of the earlier plan: `C` is the ceiling that `plan` prints and `P` is 1. `S` comes from the written case; `plan` and `submit` refuse a QPU job whose `S` exceeds the seconds left of the month, counting each open job with the platform's longest duration (300 s) and warning when only the cap exceeds them; `S` 0 states no duration, so the cap counts (`qd_platform.py month` prints what is used and left); `--admit-status` names a status besides `available` that the case admits
     (for example `running`). A refusal (absent `specs.architecture` on a mesh case, status `calibration`, `maintenance` or `unreachable`, a
     credit ceiling above `C`) is a finding to report, never a flag to bypass. Read the credit ceiling, the payload version basis,
     the architecture source and the HOM warning. The plan output goes to the approver with the written case; the next step waits

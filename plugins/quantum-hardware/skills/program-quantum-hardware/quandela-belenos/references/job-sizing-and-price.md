@@ -4,7 +4,7 @@ Facts: gororoba-quantum `docs/runbooks/quandela-credit-optimization.md#the-billi
 `docs/notes/quandela/belenos-capabilities.md#3-timing-and-price-laws` (seconds per shape, the coexisting timing fits). This file holds the order of the steps.
 
 The free plan is metered in QPU seconds: 600 a month for Belenos and Ascella together (`docs/runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds`).
-Price a case in seconds against what is left of the month; `plan` still prints credits, the unit of the plan to 2026-11-28.
+Price a case in seconds against what is left of the month; `plan` checks those seconds and still prints credits, the unit of the plan to 2026-11-28.
 
 ## Steps
 
@@ -16,8 +16,9 @@ Price a case in seconds against what is left of the month; `plan` still prints c
    time. Under a coincidence filter the shots per sample set the acquisition time.
 4. Set `max_shots` per iteration to the expected pass rate with headroom for shots that miss the photon filter; the cap
    bounds the seconds of a setting whose events come slowly. `plan` still turns the largest cap into a credit ceiling, which `--max-credits` must cover and which pays for nothing.
-5. Seconds = J k t(n), with J = ceil(N / k). Compare them with the seconds left: 600 less the `duration_seconds` that `qd_usage` has gained since the
-   month began. No tool enforces this yet (gororoba-quantum `qd_platform.py plan` reads credits alone).
+5. Seconds = J k t(n), with J = ceil(N / k). `qd_platform.py month` prints the seconds used and left: 600 less the
+   `duration_seconds` gained since the month began, or, once `month --left N` has stored the balance page's figure N, N less the
+   seconds gained since that reading. `plan` and `submit` refuse a QPU job above what is left.
 
 ## Worked cases
 
