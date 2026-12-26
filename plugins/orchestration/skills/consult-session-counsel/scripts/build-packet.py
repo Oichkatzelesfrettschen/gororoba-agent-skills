@@ -16,10 +16,11 @@ The packet tells its reader to judge from the packet alone; --tree-readable tell
 directory holds the tree and may be read, for a seat launched there.
 
 --session reads a Claude Code session transcript (one JSON object per line): rows of type user and assistant outside
-sidechains (a subagent's own work stays out), their text, tool calls and the text of tool results in file order. An
-image or document inside a tool result becomes a marker. Thinking blocks, the system prompt and the tool definitions
-are not in the packet; --attach adds an instruction file or a diff the counsel needs. --text reads any
-other transcript as one entry per blank-line-separated block.
+sidechains (a subagent's own work stays out), their text, tool calls and the text of tool results in file order. A
+message the user typed while the agent worked is an attachment row (queued_command of human origin); it enters as
+user text in its place. An image or document inside a tool result becomes a marker. Thinking blocks,
+the system prompt and the tool definitions are not in the packet; --attach adds an instruction file or a diff the
+counsel needs. --text reads any other transcript as one entry per blank-line-separated block.
 
 Redaction runs over every byte that enters the packet from the session, the question, the findings and the
 attachments: account@host strings, the home directory and its dash-joined form (--home, default $HOME), IPv4
@@ -235,6 +236,18 @@ def flat(content: Any) -> str:
     return "" if content is None else json.dumps(content, ensure_ascii=False)
 
 
+def queued_message(row: dict[str, Any]) -> str:
+    """The text of a message the user typed while the agent worked: an attachment row, never a user row of its own."""
+    attachment = row.get("attachment")
+    if row.get("type") != "attachment" or not isinstance(attachment, dict):
+        return ""
+    origin = attachment.get("origin")
+    if attachment.get("type") != "queued_command" or not isinstance(origin, dict) or origin.get("kind") != "human":
+        return ""
+    prompt = attachment.get("prompt")
+    return prompt if isinstance(prompt, str) else flat(prompt)
+
+
 def session_entries(path: str) -> list[Entry]:
     entries: list[Entry] = []
     names: dict[str, str] = {}
@@ -245,7 +258,13 @@ def session_entries(path: str) -> list[Entry]:
             row = json.loads(line)
         except json.JSONDecodeError:
             fail(3, f"{path}:{number} is not JSON; a truncated transcript gives a partial packet, so none is written")
-        if not isinstance(row, dict) or row.get("type") not in ("user", "assistant") or row.get("isSidechain"):
+        if not isinstance(row, dict) or row.get("isSidechain"):
+            continue
+        queued = queued_message(row)
+        if queued.strip():
+            entries.append(Entry("user", "text typed while the agent worked", queued, False))
+            continue
+        if row.get("type") not in ("user", "assistant"):
             continue
         message = row.get("message")
         if not isinstance(message, dict):

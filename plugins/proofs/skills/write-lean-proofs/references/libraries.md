@@ -138,7 +138,8 @@ None was fetched or built here; each line is `hypothesis:` until a
 compatible revision is pinned and built on v4.35.0.
 
 - `lean4lean` and `nanoda`: independent kernels. 4.35 ships both in the
-  toolchain (measured: binaries present), so no package is needed.
+  toolchain; 4.38.0-rc2 ships neither (measured), and bundles `con-leche`
+  and `con-ron`.
 - Recalled, not searched or opened: `doc-gen4` (API documentation for a
   Lake package), `PhysLean` (physics over Mathlib), `Duper` and
   `LeanHammer` (automation), and the FLT project (p-adic and analytic

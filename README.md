@@ -24,7 +24,7 @@ Delegating to agent CLIs and subagents, adversarial review, behavioral red-team 
 Lean 4 and Rocq proof work with a stated verdict rule, and extraction of proved Rocq definitions to running code.
 
 - [extract-verified-rocq-code](plugins/proofs/skills/extract-verified-rocq-code/SKILL.md): Turn proved Rocq definitions into running code and state what the result rests on.
-- [write-lean-proofs](plugins/proofs/skills/write-lean-proofs/SKILL.md): Lean 4 and Mathlib proof work at Lean 4.35 and Lake 5.
+- [write-lean-proofs](plugins/proofs/skills/write-lean-proofs/SKILL.md): Lean 4 and Mathlib proof work at Lean 4.38 and Lake 5.
 - [write-rocq-proofs](plugins/proofs/skills/write-rocq-proofs/SKILL.md): Rocq Prover (formerly Coq) proof work at Rocq 9.3.
 
 ### research-computation
@@ -123,4 +123,5 @@ Two skills also carry `agents/openai.yaml` metadata for the Codex CLI.
 
 Every file here is generated from a private source tree, so a pull request cannot merge as is; open an issue for a
 defect or a suggestion, and a fix lands in the next regeneration. The skills are released under the MIT license
-(`LICENSE`).
+(`LICENSE`), except `scripts/replay_modules.lean` of `write-lean-proofs`, which holds code of Lean 4 under the
+Apache License 2.0 (`scripts/LICENSE-APACHE.txt` beside it).

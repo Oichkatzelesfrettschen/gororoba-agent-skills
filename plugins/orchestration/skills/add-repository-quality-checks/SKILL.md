@@ -52,11 +52,21 @@ description: Repository quality-gate work for linters, tests, artifact and schem
 - Calibrate each new gate, linter, probe, or verdict script on one known-good
   and one known-bad input in the change that adds it. A gate that passes input it
   should reject reports nothing.
+- Show that a test carries its claim: break the subject once per claim, one
+  claim at a time, and require red. Confirm that the edit applied (the old text
+  occurs once, the bytes differ) and that the tested path runs it, start from a
+  green baseline in the same harness, and restore the saved copy, never `HEAD`,
+  which drops uncommitted work.
+- Judge a run by its exit status, read from the same run: a suite can print
+  that every test passed and exit 1, a pipe reports its last command, and a file that
+  fails at import can report zero tests.
 
 ## Wiring into gates
 
 - Prefer a single `make check` entrypoint.
 - Add new verifiers to a fast target (often `make smoke`).
+- Pin a third-party GitHub Action by its 40-character commit with the version in
+  a comment, since a tag can move to other code.
 - Run with warnings-as-errors (e.g., `PYTHONWARNINGS=error`).
 
 ## Rollout strategy

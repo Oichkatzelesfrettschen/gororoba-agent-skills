@@ -46,14 +46,16 @@ and `/metrics` (README "API surface"). A deprecated version answers `IQM-API-Dep
 |---|---|---|---|---|---|---|
 | garnet | 20 | 30 | 0.50 | 1800 | 20000 / 100 / 10000 | prx, cz (slepian_crf), measure, measure_012, measure_fidelity, cc_prx, prx_12, reset_wait |
 | garnet:mock | 20 | 30 | 0.00 | none | 20000 / 500 / 10000 | cz is crf_crf, prx drag_crf |
-| emerald | 54 | 90 | 0.75 | 2400 | 20000 / 100 / 30000 | as Garnet; measure_fidelity shelved_constant |
+| emerald | 54 | 90 | 0.75 | 2400 | 200000 / 1000 / 100000 (read 2026-12-25) | as Garnet; measure_fidelity shelved_constant |
 | emerald:mock | 54 | 90 | 0.00 | none | 200000 / 1000 / 10000 | cz tgss |
 | sirius | 16 (24 listed) | 24 | 0.30 | 1080 | 20000 / 100 / 75000 | adds move; cz crf_crf to resonator COMPR1 |
 | sirius:mock | 24 | 24 | 0.67 | none | 20000 / 200 / 20000 | priced, unlike the other mocks |
 
 Source: README "Hardware" table (generated from `docs/evidence/iqm/hardware.json` by `scripts/iqm_platform.py check`). The server
-limit of 2,000,000 executions per job holds for the QPUs (README "Cost"; `MAX_EXECUTIONS` in `scripts/iqm_complex_kernel_case.py`,
-PR 1039). The limit on queued jobs per user is reported by `GET .../limits` and has no value recorded in the notes.
+limit of 2,000,000 executions per job holds for Garnet and Sirius (README "Cost"; `MAX_EXECUTIONS` in `scripts/iqm_complex_kernel_case.py`,
+PR 1039). Emerald's rose to 5,000,000 with its other limits (`docs/evidence/iqm-job-limits/README.md`, read 2026-12-25; the snapshot of
+2026-10-22 held 20000 / 100 / 30000 and 2,000,000). The caps in the case scripts stay as they are. Queued jobs per user: 200 on the three QPUs
+and emerald:mock, 100 on garnet:mock and sirius:mock.
 
 Medians of the default calibration sets (snapshot): Garnet T1 39 us, T2 Ramsey 9 us, T2 echo 22 us, PRX RB fidelity 0.99930, readout
 0.9804, CZ IRB 0.99407, prx 16 ns, cz 40 ns, measure 480 ns. Emerald 49, 15, 39 us, 0.99967, 0.9879, 0.99722, 24 ns, 40 ns, 360 ns.

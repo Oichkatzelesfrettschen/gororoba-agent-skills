@@ -72,6 +72,8 @@ Worked pairs and the statistical nulls: [references/controls.md](references/cont
 
 - Time one unit and one no-op unit before any fan-out, and read CPU seconds beside wall seconds. A fleet ran
   at about 95 percent overhead because each call walked the whole search path.
+- Compare two implementations by alternating their runs, at least five each, and report the median and the range.
+  Check that the timed region holds the work, and cap a claimed saving at the changed part's share of the whole.
 - Run a bounded serial pass first. Independent CPU-bound items that need more go through an order-preserving
   process pool (the repository's, where it has one), started with spawn, one BLAS and OpenMP thread per worker. A pool with a minimum-items threshold runs a short list serially: pass
   the threshold explicitly when items take seconds (53 items below a 64-item threshold: 85 s serial, 29 s pooled).

@@ -50,7 +50,7 @@ Each rule names the record that taught it; paths are gororoba-quantum paths. `RE
   results show +3.72, +2.24 and +2.15 s (table in the workflow reference).
 - **Idle per-layer times.** README "Schedule" holds 16 ns per prx (apparent-T1 ratio 0.53), 40 ns per layer (mock) and 32.5 ns per layer
   (back-solve of the retained QPU job); the claim `iqm-garnet-idle-schedule` is unchanged and the ratio is unreliable.
-- **Not recorded in the notes.** The limit on queued jobs per user (read `GET .../limits`); a Sirius billing record; any dd_mode, REM or twirling
+- **Not recorded in the notes.** A Sirius billing record; any dd_mode, REM or twirling
   job on Resonance; the QPU behavior of `measure_012` (untested).
 - **Source lines of the conflicts.** Interpreter: `scripts/iqm_jobs.py`:37 (Usage under `$PYTHON`) and `docs/notes/iqm/python-stack.md`:12-14 and :56 against
   the README (`docs/notes/iqm/README.md`:310-313, the package installs the stack environment). Native stack: `docs/notes/iqm/native-sdk-comparison.md`:3

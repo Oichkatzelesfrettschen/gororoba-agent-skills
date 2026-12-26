@@ -1,13 +1,14 @@
 ---
 name: write-lean-proofs
-description: Lean 4 and Mathlib proof work at Lean 4.35 and Lake 5 - elan and lean-toolchain pinning, lakefile.toml, lake build with warnings as errors, the Mathlib cache, the verdict rule (warning-free build, print axioms, lake check and leanchecker replay, comparator), the constructs that widen the trusted base (sorry, native_decide, axioms, implemented_by, debug.skipKernelTC), library search, the automation ladder (simp, grind, omega, lia, decide, norm_num, ring, linarith, positivity, aesop), the module system, heartbeats and profiling, the 4.30 to 4.35 changes, and the Mathlib homes of quaternions, Clifford and dual-number algebras, nilpotents, zero divisors, p-adics and Witt vectors. Use when writing, repairing, reviewing, auditing, porting or speeding up .lean files, bumping a toolchain, choosing a Mathlib structure, or judging whether a Lean theorem is proved.
+description: Lean 4 and Mathlib proof work at Lean 4.38 and Lake 5 - elan and lean-toolchain pinning, lakefile.toml, lake build with warnings as errors, the Mathlib cache, the verdict rule (warning-free build, print axioms, kernel replay, lake check, comparator), the constructs that widen the trusted base (sorry, native_decide, axioms, implemented_by, debug.skipKernelTC), library search, the automation ladder (simp, grind, omega, lia, decide, norm_num, ring, linarith, positivity, aesop), the module system, heartbeats and profiling, the 4.30 to 4.38 changes, and the Mathlib homes of quaternions, Clifford and dual-number algebras, nilpotents, zero divisors, p-adics and Witt vectors. Use when writing, repairing, reviewing, auditing, porting or speeding up .lean files, bumping a toolchain, choosing a Mathlib structure, or judging whether a Lean theorem is proved.
 ---
 
 # Write Lean proofs
 
-Every command and option here was run on Lean 4.35.0 with Lake 5.0.0 and
-Mathlib at tag v4.35.0 on 2026-11-15, or is quoted from the Lean reference
-manual or the release notes; each reference file marks which. Read
+The verdict rule and the examples were run on Lean 4.38.0-rc2 with Lake
+5.0.0 and Mathlib on 2026-12-25. Other measurements date from Lean 4.35.0
+(2026-11-15), or are quoted from the Lean reference manual or the release
+notes; each reference file marks which. Read
 `lean --version` and the project's `lean-toolchain` first. On another
 version run `sh scripts/check-examples.sh`: a failing example names the
 row that moved.
@@ -26,18 +27,17 @@ A theorem is proved when all four hold:
    list. `sorryAx` means an incomplete proof; a name containing `_native`
    means native evaluation; any other name is a declared axiom.
 3. The compiled objects replay through a kernel in a separate process:
-   `lake check` (4.35, Linux, needs `bwrap`), or `lake env leanchecker`
-   on **every module of the project that holds a declaration, one module
-   per call**, or `leanchecker --fresh MODULE`. A bare `leanchecker
-   MODULE` replays that module and assumes its imports, so it accepts a
-   theorem that rests on a corrupt declaration one import away (measured:
-   `examples/replay`, `Replay.Uses`). The argument is a module-name
-   prefix: `leanchecker Lib` replays `Lib` and every `Lib.*` module, all
-   at once, each in its own environment. Memory decides the form: with
-   Mathlib loaded one module costs 6.4 to 6.9 GB and the eight modules
-   of gororoba-math under their root's name 30.5 GB, so a gate on a
-   small host replays one module per call and never names a module that
-   is a prefix of others. Replay catches what rules 1 and 2 cannot see: a
+   `lake check` (Linux with `bwrap`, or macOS), or, after `lake build`,
+   `lake env lean --run SKILL_DIR/scripts/replay_modules.lean MODULE...`
+   over **every module of the project that holds a declaration**. The
+   driver replays each named module and assumes its imports, so it accepts
+   a theorem that rests on a corrupt declaration one import away
+   (measured: `examples/replay`, `Replay.Uses`); a root module's name
+   replays the root alone. It prints `PASS` or `FAIL` per module and exits
+   1 on a failure. `leanchecker MODULE`, the command up to Lean 4.37, is
+   gone: from 4.38 `leanchecker` reads an export alone and answers a
+   module name with a usage error and exit 1, which is no verdict. Replay
+   catches what rules 1 and 2 cannot see: a
    declaration of type `False`, added by a metaprogram under
    `debug.skipKernelTC`, builds with `--wfail` and shows no axiom.
    While rule 3 is `not run`, the report says "builds and audits clean",
@@ -77,7 +77,8 @@ and options set on the command line or in the lakefile.
 
 - Never add `sorry`, `axiom`, `native_decide`, `@[implemented_by]`,
   `@[extern]`, `unsafe` code behind a safe signature, or
-  `debug.skipKernelTC` to make a proof pass. `native_decide` trusts the
+  `debug.skipKernelTC` to make a proof pass, and never set
+  `trustEvalAsAxioms`, without which 4.38 refuses `native_decide`. `native_decide` trusts the
   compiler and every `implemented_by` in scope:
   `examples/bad/NativeFalse.lean` proves `False` with it (measured).
 - A theorem about a definition that carries `@[implemented_by]`,
@@ -127,7 +128,7 @@ the root `GororobaMath`, on a host with 8 GB free.
 | [references/performance.md](references/performance.md) | a timeout, a slow build, a heartbeat or memory limit |
 | [references/strategy.md](references/strategy.md) | stating a theorem others will cite, reviewing a statement, choosing between a general proof and an evaluated instance, sizing a host, a batch or a gate from measured unit costs, building through a remote host or workers |
 | [references/large-scale-replay.md](references/large-scale-replay.md) | replaying or exporting a project of thousands of modules, running `leanexport`, `con-leche`, `con-ron` or `nanoda_bin`, reading a checker's exit status, choosing a host or cloud machine for a Lean job |
-| [references/versions.md](references/versions.md) | moving between Lean 4.30 and 4.35, reading a deprecation |
+| [references/versions.md](references/versions.md) | moving between Lean 4.30 and 4.38, reading a deprecation |
 | [references/commands-generated.md](references/commands-generated.md) | needing the exact option list of `lean` or a `lake` command |
 | [references/libraries.md](references/libraries.md) | choosing a Mathlib structure for quaternions, Clifford or dual-number algebras, non-associative rings, nilpotents, zero divisors, p-adics or Witt vectors |
 | [references/coverage.md](references/coverage.md) | asking whether a manual chapter is covered here or only in the manual |

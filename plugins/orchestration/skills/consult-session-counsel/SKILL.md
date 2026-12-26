@@ -29,6 +29,10 @@ sets the two side by side, property by property, with the source of each.
 | `done` | the task looks complete and the deliverable is durable (file written, change committed) | does each claim of success rest on a result that carries it |
 | `verdict` | a review's readers have reported and each finding has a written justification | a ruling on every finding, then any defect no finding names |
 
+Before carrying out a decision fixed in an earlier phase, list what has shipped since that changes its consequences. An
+empty list needs no consult. Otherwise consult at `pivot`, with the list in `--question` and the choice stated: keep
+the decision or change it.
+
 A task of more than a few steps takes `plan` and `done`. A short task whose next action follows from the tool
 output just read takes none. The first consult carries most of the value, since it arrives before the approach
 sets. Two or three consults a task is the working range; a fifth in one task goes to the operator as a report
@@ -46,7 +50,7 @@ $PYTHON -I scripts/build-packet.py --moment done --session SESSION.jsonl --out D
   write to one project directory. Without the variable, print a marker string in the session and take the one file
   `grep -l` finds it in. `--text FILE` takes any other transcript, such as a codex rollout rendered to Markdown, one
   entry per paragraph.
-- The packet holds the user's messages, the agent's text, every tool call and the text of every tool result,
+- The packet holds the user's messages, those typed while the agent worked among them, the agent's text, every tool call and the text of every tool result,
   numbered `[#n]`. It holds no system prompt, no tool definition, no thinking, no image or document (a marker
   stands in), and no subagent's own transcript. `--attach FILE` adds what the counsel needs beside the session: the
   instruction file the work must comply with, a diff, a specification, a draft answer not yet sent.

@@ -133,7 +133,7 @@ numerics"). Case builders under `scripts/iqm_*_case.py` import qiskit and qiskit
   incoherent loss and readout only, so the case measures the coherent errors of its own qubits in the same job or randomizes
   them (README "Coherent error dominates first-order observables").
 - **Shots and circuits.** Extra circuits cost no billed time beyond their shots on Garnet, so replicas, randomized compilations and
-  readout calibrations share one job; the 100-circuit and 2,000,000-execution limits and the cancel margin bound the size
+  readout calibrations share one job; the 100-circuit and 2,000,000-execution limits of Garnet and Sirius (1,000 and 5,000,000 on Emerald) and the cancel margin bound the size
   (README "What the Garnet runs measured", "Billing"; `iqm_complex_kernel_case.py` constants).
 - **Reset and heralding.** Active reset shortens a shot from 316 us to 37.5 us and leaves QB1 6.8 percent excited against 0.65 percent
   passive; all-zeros heralding removes that excitation and keeps only passing shots (README "Reset"). Plan kept fractions

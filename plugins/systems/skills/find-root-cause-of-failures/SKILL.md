@@ -106,6 +106,16 @@ dispatch-table query names the real prerequisite; (4) the fix is
 correct but the runtime gates the path on a feature or version the
 device leaves disabled -- the conditional predicates decide.
 
+### A setting is present and has no effect
+
+Cheapest checks first: (1) the setting stands at the wrong level or under a
+wrong name -- many programs ignore unknown keys in silence, so compare its
+nesting with the vendor's own example or schema before suspecting a restart;
+(2) the program started before the file changed -- compare the file's mtime
+with the start time (`systemctl show -p ActiveEnterTimestamp UNIT`, or
+`ps -o lstart= -p PID`); (3) another file or an environment variable takes
+precedence -- print the effective configuration where the program can.
+
 ### Wrong data, no crash
 
 A wrong-data bug is a data-path bug: trace the same bytes at three

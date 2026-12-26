@@ -1,5 +1,5 @@
 import Lean
-/-! Metaprogramming, quotients, universes and class design in core Lean 4.35. -/
+/-! Metaprogramming, quotients, universes and class design in core Lean 4.38. -/
 universe u v
 namespace Adv
 
@@ -37,7 +37,7 @@ def Parity.isEven : Parity → Bool :=
 theorem Parity.sound (n : Nat) : Parity.mk (n + 2) = Parity.mk n :=
   Quotient.sound (show (n + 2) % 2 = n % 2 by omega)
 
-/-- info: 'Adv.Parity.sound' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Adv.Parity.sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Parity.sound
 
 /-- A universe-polymorphic structure and a class with an output parameter. -/

@@ -105,6 +105,10 @@ Stage the change's paths by name. An uncommitted edit has no recorded owner, and
   `gh pr ready NUMBER` before its `@Codex review` comment (capital C): GitHub refuses to merge a draft, and marking
   ready alone started no Codex review (measured).
   Keep the pull request a draft while local reviewers run.
+- A pull request that conflicts with its base starts no `pull_request` workflow. When it reports no
+  checks, read `mergeable` before concluding that the change needs none.
+- `gh pr merge --auto` merges at once when no branch rule holds the pull request, running checks included. Read the
+  branch's rules before using it, or merge by hand on the green head.
 - A PR number appended to a subject (`(#NNN)`) moves to a trailer that carries
   the PR link, so the subject keeps component and mechanism; a squash-merge
   button that appends one gets its subject edited before the merge.

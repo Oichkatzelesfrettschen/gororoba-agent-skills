@@ -1,7 +1,8 @@
 # Statement audit with lake comparator
 
 Measured on Lean 4.35.0 with Lake 5.0.0 on 2026-11-15
-(`../examples/comparator`); the configuration grammar is
+(`../examples/comparator`), and the first two rows again on 4.38.0-rc2 on
+2026-12-25 with the same verdicts; the configuration grammar is
 `lake help comparator` ([commands-generated.md](commands-generated.md)).
 The project layout is mined from openai/math at 7ef5c0cc (Apache-2.0,
 Lean 4.34.1), read as text; its claims carry verdicts at the end.
@@ -37,7 +38,9 @@ comparator splits the two jobs:
 `permitted_axioms` are required; `permitted_axioms` has no default,
 because it is what the verdict means. `definition_names` lists
 definitions the challenge leaves as holes for the solution to fill.
-`external_kernels` names further checkers (`{"nanoda": ["nanoda_bin"]}`).
+`external_kernels` names further checkers (`{"nanoda": ["nanoda_bin"]}`);
+4.38.0-rc2 ships without `nanoda_bin`, so such an entry needs an install of
+its own there.
 The default file is `comparator.json`; `--config FILE` names another.
 Both modules are build targets of the package. Exit 0 accepted, 1
 rejected, 2 could not start.

@@ -1,6 +1,8 @@
 # What a Lean verdict rests on
 
-Measured on Lean 4.35.0 on 2026-11-15 unless a row cites the manual
+Measured on Lean 4.35.0 on 2026-11-15, with the replay commands, the axiom
+reports of the example files and the `native_decide` rows measured again on
+4.38.0-rc2 on 2026-12-25, unless a row cites the manual
 (https://lean-lang.org/doc/reference/latest, "Validating a Lean Proof" and
 "Axioms") or the release notes. The example files are under `../examples`
 and `../scripts/check-examples.sh` replays every row marked "example".
@@ -11,7 +13,7 @@ and `../scripts/check-examples.sh` replays every row marked "example".
 |---|---|---|
 | `lake build +Module` with no error and no warning | unfinished goals, tactic errors, `sorry` in that theorem | `sorry` and axioms in dependencies |
 | `#print axioms thm` shows only `propext`, `Classical.choice`, `Quot.sound` | `sorry` anywhere below (`sorryAx`), native evaluation (`_native` in a name), declared axioms | declarations that never went through the kernel; a misleading statement |
-| kernel replay of the `.olean` files: `leanchecker`, `lake check` | bugs in the handling of the kernel's state; metaprograms that add unchecked declarations | crafted `.olean` files (the replay trusts their structure); a misleading statement |
+| kernel replay: `scripts/replay_modules.lean` on the `.olean` files, `lake check` on an export | bugs in the handling of the kernel's state; metaprograms that add unchecked declarations | crafted `.olean` files (the replay trusts their structure); a misleading statement |
 | `lake check --paranoid`, `lake comparator` | a bug in one kernel; a solution that proves a different statement | what the statement means |
 
 The manual separates an honest author, who can still make mistakes, from a
@@ -24,7 +26,7 @@ second. For those it prescribes the replay and comparator rows.
 |---|---|
 | `by decide` on `2 + 2 = 4` | does not depend on any axioms |
 | `by decide +kernel` on `10 ^ 20 % 7 = 2` | does not depend on any axioms |
-| `by omega` | `propext`, `Quot.sound` |
+| `by omega` | for a linear goal `propext`, `Classical.choice`, `Quot.sound` on 4.38 (`Nat.gcd.induction` gained the choice axiom), and `propext`, `Quot.sound` on 4.35 unless the goal splits an undecidable proposition |
 | `by simp` on a list identity | `propext` |
 | `by grind`, `by lia` | `propext`, `Classical.choice`, `Quot.sound` |
 | `by bv_decide` on a goal its preprocessing closes (`x &&& x = x`) | `propext`, `Classical.choice`, `Quot.sound` |
@@ -36,7 +38,7 @@ second. For those it prescribes the replay and comparator rows.
 | `Classical.em p` | `propext`, `Classical.choice`, `Quot.sound` |
 
 Three consequences. A constructive or choice-free claim cannot use
-`grind`, `lia` or `bv_decide` as they stand. `bv_decide` checks its SAT
+`grind`, `lia`, `bv_decide` or, from 4.38, most `omega` proofs as they stand. `bv_decide` checks its SAT
 certificate by native evaluation and records that as an axiom, so it sits
 with `native_decide` in the trust table. And these axioms are named after
 the theorem, so a filter on one fixed axiom name misses them: match
@@ -50,16 +52,16 @@ removed them (notes, 4.35 breaking changes).
 |---|---|---|---|---|
 | `sorry`, an elaboration error recovered as `sorry` | assumes the goal | `sorryAx` | accepted; the axiom check rejects | example `bad/Sorry.lean` |
 | `axiom` | assumes a term | by name | accepted; `lake check` fails on a non-standard axiom | manual |
-| `native_decide` | asserts the result of compiled evaluation as an axiom | a `_native` name | accepted; fails the axiom check | example `bad/NativeFalse.lean` |
+| `native_decide` | asserts the result of compiled evaluation as an axiom; from 4.38 an error unless `trustEvalAsAxioms` is set, and the declaration exists after the error all the same | a `_native` name | accepted; fails the axiom check | example `bad/NativeFalse.lean` |
 | `@[implemented_by f]`, `@[extern "c"]`, `@[csimp]` | the compiler runs other code than the kernel sees; `csimp` needs a proof, the first two take none | invisible alone | invisible alone | measured: `theorem g_kernel : g 0 = 0 := rfl` shows no axiom while the compiled `g` returns 1; a theorem then speaks of the kernel body only. With `native_decide` the example derives `False` |
-| `set_option debug.skipKernelTC true` | adds the declaration without the kernel | does not depend on any axioms, even for a declaration of type `False` | rejected: `(kernel) declaration type mismatch` | example `replay/`: `lake build --wfail` exit 0, `leanchecker` exit 1 |
-| `debug.skipKernelTC = true` under `[leanOptions]` of `lakefile.toml` | the same, for every module, with nothing in any `.lean` file | does not depend on any axioms | rejected | measured: a two-theorem project builds with `--wfail`; `leanchecker` over all its modules exits 1. Read the lakefile's options as part of an audit |
+| `set_option debug.skipKernelTC true` | adds the declaration without the kernel | does not depend on any axioms, even for a declaration of type `False` | rejected: `(kernel) declaration type mismatch` | example `replay/`: `lake build --wfail` exit 0, the replay driver exit 1 |
+| `debug.skipKernelTC = true` under `[leanOptions]` of `lakefile.toml` | the same, for every module, with nothing in any `.lean` file | does not depend on any axioms | rejected | measured: a two-theorem project builds with `--wfail`; a replay of all its modules exits 1. Read the lakefile's options as part of an audit |
 | `unsafe def`, `partial def`, `opaque` | outside the logic, or opaque to it; a theorem cannot unfold them | none | none | manual, "Recursive Definitions" |
 | `decide +kernel` | the kernel evaluates the `Decidable` instance; the elaborator skips its own check | none | re-evaluated | measured |
 | `bv_decide` | bit-blasts to SAT and checks the certificate by native evaluation | a `_native.bv_decide` name once the solver runs | accepted; fails the axiom check | measured on a `BitVec 16` goal; notes, 4.35 |
 | `lean --trust=N` above 0 | imported modules are not re-checked | n/a | the replay re-checks them | help |
 | `lake build --old` | skips rebuilding dependents | n/a | stale objects | help |
-| a prebuilt `.olean` that differs from its source (a vendored build, a downloaded cache) | Lake compares trace files and not contents, so `lake build --wfail` reports the target up to date and loads the file | observed: the forged declaration reports no axioms while a theorem that uses it still reports `[propext]`, the list of the honest build (hypothesis: the report of an imported theorem is read from data stored with its own module) | rejected by `lake env leanchecker PREFIX` over the dependency's modules and by `lake check`; `leanchecker` over the project's own prefix passes, since imports are assumed | measured 2026-11-18 on a 60-module dependency; on 2026-11-19 a forged value differing from the honest one in one implicit argument gave a default `#print` and axiom report byte-identical to the honest build's, and `set_option pp.explicit true` showed the difference (E39) |
+| a prebuilt `.olean` that differs from its source (a vendored build, a downloaded cache) | Lake compares trace files and not contents, so `lake build --wfail` reports the target up to date and loads the file | observed: the forged declaration reports no axioms while a theorem that uses it still reports `[propext]`, the list of the honest build (hypothesis: the report of an imported theorem is read from data stored with its own module) | rejected by a replay of the dependency's modules and by `lake check`; a replay of the project's own modules passes, since imports are assumed | measured 2026-11-18 on a 60-module dependency; on 2026-11-19 a forged value differing from the honest one in one implicit argument gave a default `#print` and axiom report byte-identical to the honest build's, and `set_option pp.explicit true` showed the difference (E39) |
 | a metaprogram calling `addDecl` variants | can add declarations by other routes | depends | the replay is the check | manual |
 
 ## The False example
@@ -68,12 +70,13 @@ removed them (notes, 4.35 breaking changes).
 def f (_ : Nat) : Nat := 1
 @[implemented_by f] def g (_ : Nat) : Nat := 0
 theorem g_kernel : g 0 = 0 := rfl
+set_option trustEvalAsAxioms true in
 theorem g_native : g 0 = 1 := by native_decide
 theorem boom : False := by
   have h := g_kernel; rw [g_native] at h; exact absurd h (by decide)
 ```
 
-This elaborates with exit 0 on 4.35.0, and `#print axioms boom` prints
+This elaborates with exit 0 on 4.38.0-rc2, and `#print axioms boom` prints
 `[g_native._native.native_decide.ax_1_1]`. The kernel sees `g 0 = 0`,
 the compiled code computes `1`, and `native_decide` records the compiled
 answer as an axiom. No kernel bug is involved: the trusted base grew to
@@ -88,10 +91,10 @@ runs it under `set_option debug.skipKernelTC true in`. Then
 `theorem boom : False := bogus` elaborates, `lake build --wfail` exits
 0, and `#print axioms boom` prints `does not depend on any axioms`
 (measured). Verdict rules 1 and 2 both pass on a proof of `False`.
-`lake env leanchecker Replay.Bogus` exits 1 with
+The replay driver on `Replay.Bogus` exits 1 with
 
 ```
-uncaught exception: while replaying declaration 'bogus':
+FAIL Replay.Bogus: while replaying declaration 'bogus':
 (kernel) declaration type mismatch, 'bogus' has type
   True
 but it is expected to have type
@@ -105,51 +108,29 @@ Which modules the replay covers decides the verdict (measured on
 `examples/replay`, where `Replay/Uses.lean` imports `Replay.Bogus` and
 proves `importedBoom : False := bogus`):
 
-| Command | Exit | Reading |
+| Command (4.38.0-rc2; DRIVER is `lake env lean --run scripts/replay_modules.lean`) | Exit | Reading |
 |---|---|---|
-| `lake env leanchecker Replay.Uses` | 0 | replays the named module; its imports are assumed, so the false theorem passes |
-| `lake env leanchecker Replay.Uses Replay.Bogus` | 1 | every module named is replayed |
-| `lake env leanchecker -v Replay` | 1, printing `replaying Replay.Good` among its lines | the argument is a module-name prefix: every module `Replay` or `Replay.*` on the search path is replayed |
-| `lake env leanchecker --fresh Replay.Uses` | 1, after 197 s and 347 s in two runs on a shared host | replays the imports too, down to Lean's core (`Bogus` imports `Lean`) |
-| `lake env leanchecker --fresh Replay.Good` | 0, after 113 s | the cost of `--fresh` on a module with no import beyond the prelude |
-| `lake check` | 1, after 323 s | replays the whole export |
+| DRIVER `Replay.Uses` | 0, 1.5 s | replays the named module; its imports are assumed, so the false theorem passes |
+| DRIVER `Replay.Bogus` | 1, 1.7 s | the module itself is rejected |
+| DRIVER `Replay.Uses Replay.Bogus` | 1 | every module named is replayed |
+| `lake env leanchecker Replay.Good` | 1, `usage: leanchecker [--silent] --from-export FILE` | no verdict: a true theorem fails the same way |
+| `lake env leanexport Replay.Uses > F`, then `lake env leanchecker --from-export F` | 1, the kernel message of `bogus` | the export holds the imports, so this rejects what the driver accepts; 53 s and 951 MB to export, 76 s to check, against 14 s, 397 MB and 51 s for `Replay.Good`, which passes |
+| `lake check` | 1, `Lean default kernel rejected the solution` | replays the whole export, imports included |
 
 A project gate therefore replays every module of the project that holds
 a declaration (imports from a prebuilt dependency such as Mathlib are
 then assumed, which is the trust the Mathlib cache already carries), and
-a verdict on code received from elsewhere uses `--fresh` or
-`lake check`.
+a verdict on code received from elsewhere uses `lake check`, or the
+export of one module.
 
-Cost with Mathlib loaded, measured on gororoba-math's library under a
-cgroup memory limit (Lean 4.35.0, Mathlib v4.35.0, seven `module` files
-and a root that imports them):
+Cost with Mathlib loaded: the driver replays one library module of
+gororoba-math (`LatticesAndCodes.Codes.Golay`) in 6.8 s at 2.6 GB (4.38.0-rc2).
+Each named module replays in turn, and the environment is freed between them.
+Up to 4.37 `leanchecker NAME` took a module-name prefix, replayed every
+match at once and peaked at 30 GB on eight modules, so an old gate that
+names a library's root needs its module list written out for the driver.
 
-| Call | Time | Peak | Under a limit |
-|---|---|---|---|
-| one library module | 9.3 s | 6.9 GB | passes under 14 GB |
-| two modules in one call | 26 s | 10.0 GB | |
-| the root's name `GororobaMath` | 55 s | 27.5 GB | exit 143 (SIGTERM) under 20 GB, 14 GB and 7 GB |
-
-The last row is the prefix rule, not a cost of the root file.
-`checkOlean` in the toolchain's `src/lean/LeanChecker.lean` selects
-every module `m` with `target.isPrefixOf m` and starts one
-`replayFromImports` task per selected module before it waits on any, so
-each task imports its own environment and the peaks add. Measured again
-on a 32-thread host without a limit (2026-11-16): `leanchecker -v
-GororobaMath` prints all eight module names and peaks at 30.5 to
-32.1 GB in 50 to 67 s; a byte-identical copy of the root file under the
-name `P8`, which is no prefix of another module, replays in 9 s at
-6.4 GB, as does an empty importer of any one library module; each of the
-seven library modules alone peaks at 6.4 GB, and two in one call at
-8.9 GB.
-
-So one call on a library's root name covers every module of the library
-when the host has the memory, and a gate on a small host replays one
-module per call, where a name that is a prefix of other modules brings
-them along. The first two hosted runs of gororoba-math's gate ended with
-exit 143 on a 16 GB runner because they named the root.
-
-`leanchecker` skips unsafe and partial declarations. Measured: a
+The replay skips unsafe and partial declarations. Measured on 4.35: a
 `partial` definition of type `False`, added under
 `debug.skipKernelTC`, builds and its module replays with exit 0; a
 theorem that uses it is rejected by the kernel (`safe declaration must
@@ -159,19 +140,25 @@ The skip therefore leaves no theorem unchecked.
 
 ## Replay commands
 
-- `lake env leanchecker Module.Name ...` replays the modules named, with
-  every module that has one of the names as a prefix, and assumes their
-  imports (table above). The manual's instruction
-  ("Validating a Lean Proof") runs it with `--fresh`, which replays the
-  imports as well.
-  `leanchecker` is the toolchain's name for what the manual calls
-  `lean4checker`.
+- `lake env lean --run SKILL_DIR/scripts/replay_modules.lean MODULE...`,
+  from the project directory after `lake build`, replays the modules named
+  and assumes their imports (table above). Its `replayFromImports` is the
+  function `leanchecker` ran until lean4 PR 16690 (2026-11-23) removed the
+  module mode, `--fresh` and `--verbose`. A file that opens with `module`
+  keeps its proofs in `.olean.private`, and the `.olean` part holds each
+  theorem as an axiom; the old function passes such a module when the
+  private part is missing, so the driver requires both extra parts
+  (measured on 4.38.0-rc2: `examples/replay`, `Replay.Part`).
+- `leanchecker [--silent] --from-export FILE` reads an export made by
+  `leanexport`; `lake check` runs it.
 - `lake check` builds the default targets, exports them with
-  `leanexport`, and replays the export in a `bwrap` sandbox with the
-  kernel in its own process; `--paranoid` adds `leanchecker-paranoid`,
-  `lean4lean`, `nanoda`, `con-leche` and `con-ron`; `--from-export FILE`
-  checks an export made elsewhere. Exit 0 accepted, 1 rejected or a
-  non-permitted axiom, 2 could not start (help). Linux only (notes, 4.35).
+  `leanexport`, and replays the export in a sandbox (`bwrap` on Linux,
+  `sandbox-exec` on macOS) with the kernel in its own process; it needs a
+  `lake-manifest.json`. `--paranoid` adds `leanchecker-paranoid`,
+  `con-leche` and `con-ron`; `lean4lean` and `nanoda` are out of the
+  toolchain until they follow the new kernel (PR 16903). `--from-export
+  FILE` checks an export made elsewhere. Exit 0 accepted, 1 rejected or a
+  non-permitted axiom, 2 could not start (help).
 - `lake comparator` ([comparator.md](comparator.md) has the layout and
   the measured accept and reject) reads `comparator.json`:
   `{"challenge_module": "Challenge", "solution_module": "Solution",
@@ -180,12 +167,12 @@ The skip therefore leaves no theorem unchecked.
   of the solution has the challenge's statement.
 - Measured on `examples/bad/NativeFalse.lean` as a project: `lake check`
   exits 1 with `Axiom 'g_native._native.native_decide.ax_1_1' is not
-  permitted; it is used by 'g_native'`, after `Lean default kernel
-  accepts the solution`. The kernel accepts it because the axiom is a
-  legitimate declaration; the axiom check is what rejects.
+  permitted; it is used by 'g_native'`. On 4.38 the axiom check runs before
+  the kernel, so no kernel verdict follows; on 4.35 the kernel accepted the
+  project first, because the axiom is a legitimate declaration.
 - Measured on `examples/replay`: `lake check` exits 1 with `Lean
-  default kernel rejected the solution` (323 s), so it closes the same
-  hole as `leanchecker`.
+  default kernel rejected the solution` (323 s on 4.35), so it closes the
+  same hole as the driver.
 - Cost: the export includes every dependency, so a Mathlib project replays
   Mathlib. A dependency-free one-theorem project took 287.5 s and the
   `native_decide` project 351 s ([performance.md](performance.md)).

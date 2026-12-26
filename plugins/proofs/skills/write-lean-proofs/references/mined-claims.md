@@ -34,7 +34,7 @@ cameronfreer/lean4-skills.
 |---|---|---|
 | `lake lean FILE` "builds the file's imports and then runs Lean on" it, where `lake env lean` does not | `cf/cycle-engine.md:63` | `lake help lean` |
 | "Guard each theorem with `#guard_msgs in #print axioms <declaration>`" | r-irbe `templates/core/Template_FinalCheck.md:19` | measured (`examples/good/Core.lean`): a changed axiom list fails the build |
-| A `native_decide` proof depends on `<thm>._native.native_decide.ax_1_1` | r-irbe `references/handbooks/lean-math-discrete-handbook.md:1340` | measured: `t2._native.native_decide.ax_1_1` |
+| A `native_decide` proof depends on `<thm>._native.native_decide.ax_1_1` | r-irbe `references/handbooks/lean-math-discrete-handbook.md:1340` | measured: `t2._native.native_decide.ax_1_1`; 4.38 also wants `trustEvalAsAxioms` |
 | An axiom-closure gate over the three standard axioms, with kernel replay | r-irbe `references/handbooks/lean-verification-gate-handbook.md:4`, `:14`, `:22` | manual, "Validating a Lean Proof"; measured replay rejection ([trust.md](trust.md)) |
 | `lean -Dtrace.profiler=true -Dtrace.profiler.output=FILE` | `cf/profiling-workflows.md:38` | measured: writes the profile |
 | A toolchain bump "centered on comparing `lake build` warnings before and after" | Foundation `.agents/skills/lean4-update/SKILL.md:8`, `:18` | adopted in [versions.md](versions.md) |

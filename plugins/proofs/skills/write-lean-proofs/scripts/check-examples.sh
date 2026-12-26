@@ -3,8 +3,8 @@
 # Replays the measured rows of this skill's references on the installed Lean:
 # examples/good elaborates with no warning; examples/bad holds the
 # calibration inputs, each with the axiom report the references state;
-# examples/replay builds with warnings as errors, and leanchecker accepts its
-# true module and rejects the one that holds a declaration of type False.
+# examples/replay builds with warnings as errors, and scripts/replay_modules.lean
+# accepts its true module and rejects the one that holds a declaration of type False.
 # PACKAGES_DIR is a Lake packages directory that holds a built Mathlib
 # (for gororoba-math, lean/.lake/packages); with it, examples/mathlib is
 # elaborated too, at about 3.5 GB of memory. Without it that part reports
@@ -33,6 +33,7 @@ trap 'rm -r "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 cp -R "$here/examples/." "$work/"
+replay=$here/scripts/replay_modules.lean
 cd "$work"
 status=0
 skipped=0
@@ -61,6 +62,11 @@ want bad/Sorry.log "'unproved' depends on axioms: [sorryAx]" 'sorry axiom report
 
 lean bad/NativeFalse.lean >bad/NativeFalse.log 2>&1 || fail "bad/NativeFalse.lean no longer elaborates (the implemented_by row of trust.md changed)"
 want bad/NativeFalse.log "'boom' depends on axioms: [g_native._native.native_decide.ax_" 'native_decide axiom name'
+grep -v trustEvalAsAxioms bad/NativeFalse.lean >bad/NativeRefused.lean
+if lean bad/NativeRefused.lean >bad/NativeRefused.log 2>&1; then
+  fail "native_decide elaborates without trustEvalAsAxioms"
+fi
+want bad/NativeRefused.log 'requires trusting the Lean compiler' 'native_decide refusal'
 
 lean bad/SkipKernel.lean >bad/SkipKernel.log 2>&1 || fail "bad/SkipKernel.lean no longer elaborates"
 want bad/SkipKernel.log "'unchecked' does not depend on any axioms" 'skipKernelTC is invisible to #print axioms'
@@ -71,19 +77,41 @@ want bad/BvNative.log '_native.bv_decide.ax_' 'bv_decide axiom name'
 if command -v lake >/dev/null; then
   cd replay
   lake build --wfail >build.log 2>&1 || fail "replay: lake build --wfail rejects the project (the skipKernelTC row of trust.md changed)"
-  lake env leanchecker Replay.Good >good.log 2>&1 || fail "replay: leanchecker rejects a true theorem"
-  if lake env leanchecker Replay.Bogus >bogus.log 2>&1; then
-    fail "replay: leanchecker accepted a declaration of type False"
+  lake env lean --run "$replay" Replay.Good >good.log 2>&1 || fail "replay: the driver rejects a true theorem: $(head -n 1 good.log)"
+  want good.log 'PASS Replay.Good' 'replay of a true theorem'
+  if lake env lean --run "$replay" Replay.Bogus >bogus.log 2>&1; then
+    fail "replay: the driver accepted a declaration of type False"
   fi
-  want bogus.log "while replaying declaration 'bogus'" 'kernel replay rejection'
-  lake env leanchecker Replay.Uses >uses.log 2>&1 || fail "replay: leanchecker on the importing module alone now rejects it (the bare-module row of trust.md changed)"
-  if lake env leanchecker Replay.Uses Replay.Bogus >all.log 2>&1; then
-    fail "replay: leanchecker over every module accepted the false theorem"
+  want bogus.log "FAIL Replay.Bogus: while replaying declaration 'bogus'" 'kernel replay rejection'
+  want bogus.log '(kernel) declaration type mismatch' 'kernel replay reason'
+  lake env lean --run "$replay" Replay.Uses >uses.log 2>&1 || fail "replay: the importing module alone is now rejected (the bare-module row of trust.md changed)"
+  want uses.log 'PASS Replay.Uses' 'replay of the importing module alone'
+  if lake env lean --run "$replay" Replay.Uses Replay.Bogus >all.log 2>&1; then
+    fail "replay: the driver over every module accepted the false theorem"
   fi
-  if lake env leanchecker -v Replay >prefix.log 2>&1; then
-    fail "replay: leanchecker on the prefix Replay accepted the false theorem (the prefix row of trust.md changed)"
+  want all.log 'PASS Replay.Uses' 'replay of every module'
+  want all.log "FAIL Replay.Bogus: while replaying declaration 'bogus'" 'replay of every module'
+  lake env lean --run "$replay" Replay.Part >part.log 2>&1 || fail "replay: the driver rejects a file of the module system: $(head -n 1 part.log)"
+  mv .lake/build/lib/lean/Replay/Part.olean.private part.private
+  if lake env lean --run "$replay" Replay.Part >noproof.log 2>&1; then
+    fail "replay: the driver passes a module without the part that holds its proofs"
   fi
-  want prefix.log 'replaying Replay.Good' 'prefix replay of every module'
+  want noproof.log "Part.olean.private' of module Replay.Part does not exist" 'missing private part'
+  mv part.private .lake/build/lib/lean/Replay/Part.olean.private
+  mv .lake/build/lib/lean/Replay/Part.olean.server part.server
+  if lake env lean --run "$replay" Replay.Part >noserver.log 2>&1; then
+    fail "replay: the driver passes a module without its server part"
+  fi
+  want noserver.log "Part.olean.server' of module Replay.Part does not exist" 'missing server part'
+  code=0
+  lake env lean --run "$replay" >none.log 2>&1 || code=$?
+  [ "$code" -eq 2 ] || fail "replay: the driver exits $code without a module, not 2"
+  want none.log 'usage: lake env lean --run' 'driver without a module'
+  # leanchecker reads exports alone; a usage error is no verdict, so its text is the row.
+  if lake env leanchecker Replay.Good >usage.log 2>&1; then
+    fail "replay: leanchecker takes a module name again (verdict rule 3 changed)"
+  fi
+  want usage.log '--from-export FILE' 'leanchecker usage'
   cd ..
 else
   skip "replay rows (lake is not on PATH)"
@@ -96,6 +124,7 @@ if command -v lake >/dev/null && command -v bwrap >/dev/null &&
   cd comparator
   lake build >build.log 2>&1 || fail "comparator: the example project no longer builds"
   lake comparator >good.log 2>&1 </dev/null || fail "comparator: the matching solution is rejected: $(tail -n 1 good.log)"
+  want good.log 'Your solution is okay!' 'comparator acceptance'
   if lake comparator --config comparator-wrong.json >wrong.log 2>&1 </dev/null; then
     fail "comparator: a solution with a different statement is accepted"
   fi

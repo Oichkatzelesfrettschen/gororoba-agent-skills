@@ -3,7 +3,8 @@
 Each row carries its evidence class. "Measured" names the date and the host
 class; "review finding" is a defect a reviewer found in a pull request of
 2026-11-22 or 23 and the check that would have caught it; "unmeasured" is a
-strategy nobody has timed here. Lean 4.35.0, Mathlib v4.35.0 throughout.
+strategy nobody has timed here. Lean 4.35.0, Mathlib v4.35.0 throughout, but
+where a row names 4.38.0-rc2.
 
 ## Statement before proof: the defects reviews found
 
@@ -40,7 +41,8 @@ strategy nobody has timed here. Lean 4.35.0, Mathlib v4.35.0 throughout.
 
 | Unit | Cost | Evidence |
 |---|---|---|
-| One `lake env leanchecker MODULE` call, idle host | 5.1 s, of which 2.9 s is spent before any replay: 0.8 s in `lake env`, 1.9 s walking 14,197 `.olean` files of the search path (3.25 million failing `readlink` calls); system share 0.57 | measured 2026-11-23, 2 vCPU x86_64 |
+| One module through `scripts/replay_modules.lean`, Mathlib loaded | 6.8 s, 2.6 GB | measured 2026-12-25, Lean 4.38.0-rc2, workstation |
+| One `lake env leanchecker MODULE` call (up to Lean 4.37), idle host | 5.1 s, of which 2.9 s is spent before any replay: 0.8 s in `lake env`, 1.9 s walking 14,197 `.olean` files of the search path (3.25 million failing `readlink` calls); system share 0.57 | measured 2026-11-23, 2 vCPU x86_64 |
 | The replay step of the gate, 60 modules | 614 s of an 18.5 min job (build 270 s, axiom audit with fixtures 76 s, setup 115 s) | measured 2026-11-23, hosted 4-vCPU runner |
 | The same gate | 644 s (replay 520 s) on 8 vCPU; 1,621 to 1,999 s and 15.7 GB peak on a 4-core notebook session | measured 2026-11-23 |
 | The largest module of the library (a `decide`-heavy Clifford file) | 219 s of the 270 s build; 7.1 GB anonymous plus 2.3 GB file-backed memory | measured 2026-11-23 |

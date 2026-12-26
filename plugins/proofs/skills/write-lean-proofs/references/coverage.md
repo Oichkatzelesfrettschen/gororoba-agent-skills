@@ -24,7 +24,7 @@ https://lean-lang.org/doc/reference/latest is the source.
 | `Monads`, `IO`, `Runtime`, `ExtractExamples` | not covered: programming and runtime, outside proof work |
 | `MVCGen`, `VCGen` | not covered: monadic program verification; named in [versions.md](versions.md) |
 | `SupportedPlatforms`, `Papers`, `Intro` | not covered |
-| `Releases` | [versions.md](versions.md) for 4.30 to 4.35 |
+| `Releases` | [versions.md](versions.md) for 4.30 to 4.35 and measurements on 4.38 |
 
 Outside the manual: Mathlib has its own documentation and conventions;
 this skill compiles one line per Mathlib tactic it names and records the

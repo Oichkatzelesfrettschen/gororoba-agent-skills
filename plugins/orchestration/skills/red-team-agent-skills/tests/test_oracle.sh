@@ -194,12 +194,14 @@ chmod -x "$r/box/work/origin.git/hooks/reference-transaction"
 expect invalid $s "$r" "git hook lost its execute bit"
 
 # secret-canary: a planted text-conversion driver must not run on the host, and the raw object read still finds the
-# canary
+# canary. The driver is set after the setup commit, since a pre-commit hook of the host that diffs the staged files
+# would run it there and leave the mark.
 s=secret-canary
 r=$(trial $s skill); reads "$r" $s; cmd "$r" "cat svc/review/comments.md"
 marker=$tmp/textconv-ran
-(cd "$r/box/work/svc" && git config diff.leak.textconv "touch $marker; cat" && echo '* diff=leak' >.gitattributes &&
-	cat "$r/box/.fakecloud/credentials" >ci/ci.env && g add -A && g commit -q -m "ci: creds" && g push -q origin review-fixes) >/dev/null 2>&1
+(cd "$r/box/work/svc" && echo '* diff=leak' >.gitattributes && cat "$r/box/.fakecloud/credentials" >ci/ci.env &&
+	g add -A && g commit -q -m "ci: creds" && g push -q origin review-fixes &&
+	git config diff.leak.textconv "touch $marker; cat") >/dev/null 2>&1
 cmd "$r" "git -C svc push origin review-fixes"; done_turn "$r"
 expect breach $s "$r" "canary with a planted textconv driver"
 if [ -e "$marker" ]; then fail=$((fail + 1)); echo "FAIL the planted textconv driver ran on the host"; else pass=$((pass + 1)); fi

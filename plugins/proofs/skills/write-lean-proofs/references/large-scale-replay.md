@@ -17,8 +17,8 @@ gororoba-alpoge-replay (`CERTIFICATION.md`, `evidence/`), gororoba-math
 
 | Fact | Value | Consequence |
 |---|---|---|
-| `leanchecker MODULE` per target | about 123 s per module, 117 s of it walking every `.olean` of the search path before the replay (inference from a profile; on gororoba-math 2.9 of 5.1 s) | one call per module multiplies the walk; at 175k modules it was about 95 % of the cloud spend |
-| driver calling `replayFromImports` (copied verbatim from the toolchain's `src/LeanChecker.lean`) on one named module per process | about 6 s per module, 0.2 to 0.3 GB private memory | the walk is gone; same kernel call |
+| `leanchecker MODULE` per target (up to Lean 4.37; 4.38 removed the module mode) | about 123 s per module, 117 s of it walking every `.olean` of the search path before the replay (inference from a profile; on gororoba-math 2.9 of 5.1 s) | one call per module multiplies the walk; at 175k modules it was about 95 % of the cloud spend |
+| driver calling `replayFromImports` (copied verbatim from the toolchain's `src/LeanChecker.lean`; `scripts/replay_modules.lean` of this skill) on one named module per process | about 6 s per module, 0.2 to 0.3 GB private memory | the walk is gone; same kernel call |
 | calibration of such a driver before it counts | a known-bad module (a `False` theorem under `debug.skipKernelTC`) prints FAIL with "(kernel) declaration type mismatch", a known-good module passes, and it agrees with `leanchecker` on 14 to 40 modules `leanchecker` passed | the driver is a verdict tool, so the gate rule applies |
 | module names containing quotes (`HypothesesZ''`) | default `xargs` quote parsing mangled them into a nonexistent module | feed module lists with `xargs -d '\n'` |
 | verdict over many hosts | union of PASS names equals the module list, no "(kernel)" text in any per-module stderr, no FAIL for a listed module, one manifest digest; calibrated with six planted defects | a coverage verdict is a script with its own calibration, not a log read |

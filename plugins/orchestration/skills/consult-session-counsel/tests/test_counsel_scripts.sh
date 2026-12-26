@@ -110,6 +110,21 @@ for secret in JSONKEY JSONPW JSONBEARER JSONTOKEN; do
 	lacks "$work/escaped.md" "$secret" "escaped-quote redaction"
 done
 has "$work/escaped.md" 'call Bash' "escaped-quote build"
+# A message typed while the agent worked is an attachment row: it enters even when an earlier message holds the same
+# words, and a notification does not enter.
+{
+	printf '%s\n' '{"type":"user","message":{"role":"user","content":"first task"}}'
+	printf '%s\n' '{"type":"attachment","attachment":{"type":"queued_command","origin":{"kind":"human"},"prompt":"stop after the QUEUEDONCE step"}}'
+	printf '%s\n' '{"type":"attachment","attachment":{"type":"queued_command","origin":{"kind":"human"},"prompt":[{"type":"text","text":"ok"}]}}'
+	printf '%s\n' '{"type":"attachment","attachment":{"type":"queued_command","origin":{"kind":"task-notification"},"prompt":"NOTIFIED"}}'
+	printf '%s\n' '{"type":"attachment","attachment":{"type":"queued_command","origin":{"kind":"human"},"prompt":"first task"}}'
+	printf '%s\n' '{"type":"user","message":{"role":"user","content":"a book"}}'
+} >"$work/queued.jsonl"
+expect 0 "queued-message build" "$PYTHON" -I "$build" --moment plan --session "$work/queued.jsonl" --out "$work/queued.md" \
+	--manifest "$work/queued.json" --home /srv/tester-home
+has "$work/queued.md" 'stop after the QUEUEDONCE step' "queued message"
+has "$work/queued.json" '"entries": 5' "queued entries: the task, three queued messages, the last"
+lacks "$work/queued.md" NOTIFIED "notification stays out"
 # A top-level image block leaves a marker, and an empty home is refused, since the home class would go unredacted.
 printf '%s\n' '{"type":"user","message":{"role":"user","content":[{"type":"image","source":{"type":"base64","data":"QUJD"}},{"type":"text","text":"see the screenshot"}]}}' >"$work/image.jsonl"
 expect 0 "image build" "$PYTHON" -I "$build" --moment plan --session "$work/image.jsonl" --out "$work/image.md" \

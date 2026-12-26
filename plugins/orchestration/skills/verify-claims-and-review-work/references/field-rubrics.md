@@ -55,6 +55,18 @@ Canonical sins:
 - **Order of accuracy unverified** -- claims 2nd-order, never ran a convergence
   study. Claimed convergence rate without a refinement table is folklore.
 
+- **Limit not recovered** -- a derived formula is checked in no limit whose
+  answer is known, or at one end of a crossover alone. A failed limit voids the
+  result; a passed limit does not test the terms that vanish in it.
+- **Regime unstated** -- an approximation without its small parameter, the
+  inequality that bounds its validity, and the size of the first neglected term.
+- **Two forms of one model** -- an evolution equation and a closed form that
+  the text presents as the same model: integrate one and compare term by term,
+  signs included. In cosmology the density fractions, curvature included, also sum to 1 today.
+- **Errors merged** -- a comparison with data as a percentage alone. Keep
+  statistical and systematic error apart, give the distance in units of the
+  combined error, and give chi-squared per degree of freedom for a fit.
+
 Physics-claim specific: demand the falsifiable prediction. "Not even wrong"
 (Pauli) is the verdict for any model that explains everything and forbids
 nothing. Dimensional analysis is the cheapest falsifier -- run it first.
@@ -170,6 +182,9 @@ Canonical sins:
 - **SSRF** -- fetch against attacker-controlled URL.
 - **Missing authz** -- authentication present, authorization check absent
   (cross-user/cross-tenant access).
+- **Restriction proved by its success** -- list all that the credential already
+  reaches before defending a limit on one path. A narrowed token is shown
+  narrow by a refusal on a neighboring resource; that it works shows nothing.
 - **Insecure deserialization**, unvalidated redirects, secrets/PII in logs.
 - **Allow-list vs deny-list** -- a deny-list over an *open* input class
   (commands/paths/hosts) is bypassable; demand allow-lists there. A deny-list

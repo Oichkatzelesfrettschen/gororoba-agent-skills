@@ -1,11 +1,37 @@
-# Lean 4.30 to 4.35: what changed for a proof author
+# Lean 4.30 to 4.38: what changed for a proof author
 
 Source: the release notes in the Lean reference manual
 (leanprover/reference-manual at f8022802, `Manual/Releases`), with
 measurements on 4.35.0 where marked. Releases: v4.34.0 on 2026-09-14,
-v4.34.1 on 2026-09-24, v4.35.0 on 2026-10-12; v4.36.0 was at rc2 on
-2026-10-27 and is not a target for retained results. Mathlib tags follow
-Lean's (`v4.35.0`).
+v4.34.1 on 2026-09-24, v4.35.0 on 2026-10-12, v4.36.0 on 2026-11-16,
+v4.37.0 on 2026-12-14, v4.37.1 on 2026-12-17; v4.38.0 stands at rc2 of
+2026-12-19. Mathlib tags follow Lean's (`v4.35.0`).
+
+## 4.38 (measured on 4.38.0-rc2; the notes of 4.36 to 4.38 are not read)
+
+- `leanchecker` reads an export alone: `leanchecker MODULE`, `--fresh` and
+  `--verbose` are gone (PR 16690). Replay modules with
+  `scripts/replay_modules.lean`, or run `lake check`. A gate that expects a
+  known-bad module to fail passes on the usage error, so match the kernel's
+  message and not the exit status alone.
+- `native_decide` is an error unless `trustEvalAsAxioms` is set (PR 16693).
+  The declaration and its `_native` axiom exist after the error.
+  `bv_decide` on `examples/bad/BvNative.lean` still elaborates without the
+  option and records its axiom.
+- Linear `omega` proofs report `Classical.choice` beside `propext` and
+  `Quot.sound`, because `Nat.gcd.induction` now uses it; a `#guard_msgs` on
+  the shorter list fails.
+- `lake check` tests the axioms before it runs a kernel.
+- `lean4lean` and `nanoda` left the toolchain for the time being (PR 16903).
+- `collectAxioms` holds no stored axioms of imported declarations and walks
+  the graph at each call: an audit of 23,201 declarations went from 30 s to
+  more than 9 minutes, and one shared walk takes 19 s (gororoba-math
+  `lean/AxiomAudit.lean`).
+- `decide +kernel` over 65,536 pairs went from 9.0 to 13.3 GiB
+  (gororoba-math).
+- The compiler generates `match_N.congr_eq_N` and
+  `_sparseCasesOn_N.else_eq` in each module that needs them, which a scan
+  for repeated names has to accept (gororoba-math).
 
 ## 4.35
 
@@ -73,14 +99,14 @@ Lean's (`v4.35.0`).
 - `#print axioms` works again under the module system; axiom
   dependencies are computed when the object file is written.
 
-## Names that moved (measured on 4.35.0)
+## Names that moved (measured on 4.35.0; the `leanchecker` row on 4.38.0-rc2)
 
 | Old | Now | Signal |
 |---|---|---|
 | `cutsat` | `lia` | warning: `cutsat` has been deprecated, use `lia` instead |
 | `simp_arith` | `simp +arith`, or `simp +arith +decide` where the old form relied on `decide` | error: `simp_arith` has been deprecated; it was a shorthand for `simp +arith +decide` |
 | `Lean.ofReduceBool` as the mark of `native_decide` | an axiom with `_native` in its name | `#print axioms` output |
-| `lean4checker` as a separate install | `leanchecker` in the toolchain; `lake check` | toolchain `bin` directory |
+| `lean4checker` as a separate install, `leanchecker MODULE` | `lake check`; `scripts/replay_modules.lean` for named modules | `usage: leanchecker [--silent] --from-export FILE` |
 | `bv_decide` without import | `import Std.Tactic.BVDecide` | the error names the import |
 
 ## Bumping a toolchain

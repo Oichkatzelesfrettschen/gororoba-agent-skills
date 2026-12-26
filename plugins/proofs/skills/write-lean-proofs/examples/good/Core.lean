@@ -1,4 +1,4 @@
-/-! Core Lean 4.35 snippets of references/proof-engineering.md; no Mathlib. -/
+/-! Core Lean 4.38 snippets of references/proof-engineering.md; no Mathlib. -/
 universe u
 namespace Demo
 
@@ -69,7 +69,7 @@ theorem arith (a b : Nat) : a + b = b + a := by simp +arith
 /-- info: 'Demo.fib_ten' does not depend on any axioms -/
 #guard_msgs in #print axioms fib_ten
 
-/-- info: 'Demo.lin' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Demo.lin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms lin
 
 set_option maxHeartbeats 400000 in

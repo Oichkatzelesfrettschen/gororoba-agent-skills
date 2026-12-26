@@ -118,7 +118,12 @@ class before writing it; in floating-point code a NaN reaching the guard makes
    cite its rules by name. A field you cannot hold the artifact to is a stated
    limit; a bluffed standard breaks the cardinal rule.
 3. **Adversarial read**, in this order:
-   - claim versus delivery: each gap is a wrong artifact or a false claim;
+   - claim versus delivery: each gap is a wrong artifact or a false claim.
+     Against a written task, keep a list of its own, quoting the task line for
+     each entry: a requirement missing or half met, a change the task did not
+     ask for, and a requirement that looks done and follows the wrong rule;
+   - reach of an addition: a new entry in a shared table, registry or enum
+     changes every reader of it, so find the readers and the branch each takes;
    - hidden assumptions: input ranges, alignment, aliasing, thread safety,
      endianness, units, zero denominators, bounds, ordering, unchecked error
      returns;

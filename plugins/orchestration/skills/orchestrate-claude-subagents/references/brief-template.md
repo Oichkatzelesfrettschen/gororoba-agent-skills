@@ -59,7 +59,12 @@ Checks before launch:
 - The outcome is a check, not an activity.
 - A universal statement names its degenerate cases, and the worker tests
   them first.
-- Every settled decision rests on a fact verified today.
+- Every settled decision rests on a fact verified today, and each fact in the
+  brief is marked verified or believed, so the worker knows which to test.
+- "There is none" is written as the search that found none: its pattern and its
+  scope.
+- A list of files comes from the whole search output, counted, never from its
+  first lines; the worker is told to report a member the list misses.
 - No instruction addressed to the launcher (which skill to use, what to
   delegate) leaked into the brief.
 - Two briefs that share an interface state the same decision about it.

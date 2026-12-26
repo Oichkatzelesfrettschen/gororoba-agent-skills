@@ -1,8 +1,9 @@
 # Lean toolchain: elan, Lake, lean
 
 Evidence classes: **measured** means run on Lean 4.35.0 (commit eb6cafb),
-Lake 5.0.0, elan under `~/.elan`, on 2026-11-15; **help** means the text
-of `lake help CMD` or `lean --help` on that install
+Lake 5.0.0, elan under `~/.elan`, on 2026-11-15, or on 4.38.0-rc2 (commit
+f0762da) on 2026-12-25 where a line names it; **help** means the text
+of `lake help CMD` or `lean --help` on 4.38.0-rc2
 ([commands-generated.md](commands-generated.md) holds all of it);
 **manual** means the Lean reference manual
 (https://lean-lang.org/doc/reference/latest), chapter named; **notes**
@@ -15,15 +16,17 @@ tag v4.35.0.
 ## elan and the pinned toolchain
 
 - `lean-toolchain` in the project root holds one line, for example
-  `leanprover/lean4:v4.35.0`; elan reads it and fetches that release on
+  `leanprover/lean4:v4.38.0-rc2`; elan reads it and fetches that release on
   first use. Outside a project with no default toolchain, `lean` fails
   with `no default toolchain configured` (measured), so a scratch
   directory needs its own `lean-toolchain` file.
-- The toolchain directory of 4.35.0 holds `lean`, `lake`, `leanc`,
-  `leanchecker`, `leanchecker-paranoid`, `leanexport`, `lean4lean`,
-  `nanoda_bin`, `con-leche`, `con-ron`, `leantar`, `leanir`, `cadical`
-  and an LLVM tool set (measured). The independent checkers are new in
-  4.35 (notes).
+- The toolchain directory of 4.38.0-rc2 holds `lean`, `lake`, `leanc`,
+  `leanchecker` (exports alone, [trust.md](trust.md)),
+  `leanchecker-paranoid`, `leanexport`, `con-leche`, `con-ron`,
+  `leantar`, `leanir`, `lean-beam`, `cadical` and an LLVM tool set
+  (measured). `lean4lean` and `nanoda_bin`, bundled from 4.35 on, are
+  out until they follow the new kernel (lean4 PR 16903), so a script that
+  requires them stops on 4.38.
 - `elan show`, `elan toolchain list`, `elan override set` manage
   installed releases (manual, "Elan").
 
@@ -36,7 +39,7 @@ tag v4.35.0.
 | `lake env CMD` | run CMD with `LEAN_PATH` and friends set; builds nothing |
 | `lake exe NAME ARGS` | build and run an executable (Mathlib's `cache` is one) |
 | `lake query TARGETS` | build and print target results, `--json` for JSON |
-| `lake check` | export the default targets and replay them through the kernel in a sandbox; fail on a non-standard axiom |
+| `lake check` | export the default targets and replay them through the kernel in a sandbox; fail on a non-standard axiom; `--json` prints a report |
 | `lake comparator` | check a solution module against a challenge module's statements, axioms and kernel |
 | `lake lint`, `lake test` | run the configured lint and test drivers; `check-lint`, `check-test` report whether one exists |
 | `lake shake [MODULES]` | find unused imports from the compiled objects; `--fix` rewrites, `--explain` shows why |
@@ -46,6 +49,7 @@ tag v4.35.0.
 | `lake pack`, `unpack`, `upload` | distribute build archives |
 | `lake translate-config` | convert between `lakefile.lean` and `lakefile.toml` |
 | `lake serve` | the language server |
+| `lake samply EXE` | profile an executable with demangled Lean names |
 
 Options that decide a gate (help):
 
@@ -63,6 +67,7 @@ Options that decide a gate (help):
 | `--old` | rebuild only modified modules, ignoring transitive dependents: a development aid, no verdict |
 | `--no-cache`, `--try-cache` | build locally; try downloadable build caches |
 | `--keep-toolchain` | `lake update` leaves `lean-toolchain` alone |
+| `--sandbox`, `LAKE_SANDBOX=1` | run the code of the package and its dependencies in a sandbox; without the option Lake runs it with your rights (4.38) |
 
 Measured on a two-module project: `lake build` on a module holding
 `theorem bad : 1 = 2 := sorry` prints the warning and exits 0;

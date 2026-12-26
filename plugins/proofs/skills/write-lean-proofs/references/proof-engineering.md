@@ -70,7 +70,7 @@ theorem calc_demo (a b c : Nat) (h₁ : a = b) (h₂ : b = c) : a = c :=
 | closed, decidable | `rfl`, `decide` | core | `decide` needs the instance to reduce in the kernel within `maxRecDepth` |
 | closed, large | `decide +kernel` | core | kernel evaluation only; no axiom |
 | rewriting to normal form | `simp`, `simp [lemmas]`, `simp only`, `simp_all`, `simp +arith` | core | `simp_arith` is an error now; write `simp +arith` (measured) |
-| linear arithmetic over `Nat` and `Int` | `omega`, `lia` | core | `cutsat` is deprecated in favor of `lia` (measured) |
+| linear arithmetic over `Nat` and `Int` | `omega`, `lia` | core | `cutsat` is deprecated in favor of `lia` (measured); `lia` and, from 4.38, linear `omega` proofs report `Classical.choice` |
 | congruence closure with arithmetic and case splits | `grind` | core | uses `Classical.choice`; `grind?` shows the facts |
 | bit-vectors | `bv_decide` | `import Std.Tactic.BVDecide` | adds a native-evaluation axiom; see [trust.md](trust.md) |
 | numerals | `norm_num` | Mathlib | with extensions for primes, powers, divisibility |
